@@ -1,0 +1,18 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" role="img" aria-label="Mascot mark">
+  <defs>
+    <linearGradient id="shell" x1="34" y1="18" x2="166" y2="182" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#8b5cf6"/>
+      <stop offset="0.52" stop-color="#6366f1"/>
+      <stop offset="1" stop-color="#0ea5e9"/>
+    </linearGradient>
+    <linearGradient id="edge" x1="54" y1="28" x2="150" y2="168" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff" stop-opacity="0.55"/>
+      <stop offset="1" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+  </defs>
+  <path d="M100 10c43 0 78 35 78 78 0 56-35 102-78 102S22 144 22 88c0-43 35-78 78-78Z" fill="url(#shell)"/>
+  <path d="M100 18c36 0 66 30 66 70 0 20-6 40-17 56 7-18 10-35 8-53-5-37-29-61-57-61s-52 24-57 61c-2 18 1 35 8 53-11-16-17-36-17-56 0-40 30-70 66-70Z" fill="url(#edge)" opacity="0.7"/>
+  <path d="M48 132 79 76l21 31 21-31 31 56" fill="none" stroke="#fff" stroke-width="14" stroke-linecap="round" stroke-linejoin="round" opacity="0.94"/>
+  <circle cx="151" cy="49" r="13" fill="#a5f3fc" opacity="0.85"/>
+  <circle cx="160" cy="65" r="5" fill="#f0abfc" opacity="0.75"/>
+</svg>

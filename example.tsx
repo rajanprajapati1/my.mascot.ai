@@ -1,5 +1,5 @@
-import React, { useState, useEffect, useRef, useCallback, useId } from 'react';
-import { Copy, Check, Sun, Moon, Code2, X, Sparkles } from 'lucide-react';
+import { Check, Code2, Copy, Moon, Sparkles, Sun, X } from "lucide-react";
+import React, { useCallback, useEffect, useId, useRef, useState } from "react";
 
 /**
  * ============================================================================
@@ -16,12 +16,14 @@ const engine = {
   rafId: null,
   subscribers: new Set(),
   listenersAttached: false,
-  reducedMotion: false
+  reducedMotion: false,
 };
 
 function updateReducedMotion() {
-  if (typeof window === 'undefined' || !window.matchMedia) return;
-  engine.reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (typeof window === "undefined" || !window.matchMedia) return;
+  engine.reducedMotion = window.matchMedia(
+    "(prefers-reduced-motion: reduce)",
+  ).matches;
 }
 
 function handleGlobalPointerMove(e) {
@@ -46,13 +48,17 @@ function globalTick(now) {
 }
 
 function subscribeEngine(callback) {
-  if (typeof window === 'undefined') return () => {};
+  if (typeof window === "undefined") return () => {};
   updateReducedMotion();
 
   if (!engine.listenersAttached) {
-    window.addEventListener('mousemove', handleGlobalPointerMove, { passive: true });
-    window.addEventListener('touchmove', handleGlobalPointerMove, { passive: true });
-    document.addEventListener('mouseleave', handleGlobalPointerLeave);
+    window.addEventListener("mousemove", handleGlobalPointerMove, {
+      passive: true,
+    });
+    window.addEventListener("touchmove", handleGlobalPointerMove, {
+      passive: true,
+    });
+    document.addEventListener("mouseleave", handleGlobalPointerLeave);
     engine.listenersAttached = true;
   }
 
@@ -69,9 +75,9 @@ function subscribeEngine(callback) {
         engine.rafId = null;
       }
       if (engine.listenersAttached) {
-        window.removeEventListener('mousemove', handleGlobalPointerMove);
-        window.removeEventListener('touchmove', handleGlobalPointerMove);
-        document.removeEventListener('mouseleave', handleGlobalPointerLeave);
+        window.removeEventListener("mousemove", handleGlobalPointerMove);
+        window.removeEventListener("touchmove", handleGlobalPointerMove);
+        document.removeEventListener("mouseleave", handleGlobalPointerLeave);
         engine.listenersAttached = false;
       }
     }
@@ -83,7 +89,7 @@ function subscribeEngine(callback) {
  * 2. SINGLETON KEYFRAMES INJECTOR (Injected once per document, SSR-safe)
  * ============================================================================
  */
-const KEYFRAMES_ID = 'brand-avatar-keyframes-v2';
+const KEYFRAMES_ID = "brand-avatar-keyframes-v2";
 const KEYFRAMES_CSS = `
 @keyframes baLevitate {
   0%, 100% { transform: translateY(0px); }
@@ -224,9 +230,9 @@ const KEYFRAMES_CSS = `
 `;
 
 function injectKeyframesOnce() {
-  if (typeof document === 'undefined') return;
+  if (typeof document === "undefined") return;
   if (document.getElementById(KEYFRAMES_ID)) return;
-  const style = document.createElement('style');
+  const style = document.createElement("style");
   style.id = KEYFRAMES_ID;
   style.textContent = KEYFRAMES_CSS;
   document.head.appendChild(style);
@@ -236,7 +242,7 @@ function injectKeyframesOnce() {
  * Color utility to create natural highlight/shadow gradient stops from any hex color.
  */
 function adjustHex(hex, percent) {
-  if (typeof hex !== 'string' || !/^#([0-9a-fA-F]{6})$/.test(hex)) return hex;
+  if (typeof hex !== "string" || !/^#([0-9a-fA-F]{6})$/.test(hex)) return hex;
   const num = parseInt(hex.slice(1), 16);
   const clamp = (v) => Math.max(0, Math.min(255, Math.round(v)));
   const r = clamp(((num >> 16) & 255) + (255 * percent) / 100);
@@ -278,15 +284,15 @@ const RIGHT_EYE = { cx: 141, cy: 148 };
  * ============================================================================
  */
 export function BrandAvatar({
-  variant = 'idle',
+  variant = "idle",
   size = 96,
-  color = '#1476BC',
+  color = "#1476BC",
   trackMouse = true,
   interactive = true,
-  className = '',
-  onClick
+  className = "",
+  onClick,
 }) {
-  const uid = useId().replace(/:/g, '');
+  const uid = useId().replace(/:/g, "");
   const svgRef = useRef(null);
   const tiltRef = useRef(null);
   const leftPupilRef = useRef(null);
@@ -300,7 +306,7 @@ export function BrandAvatar({
     shiftX: 0,
     shiftY: 0,
     tiltX: 0,
-    tiltY: 0
+    tiltY: 0,
   });
 
   const [isBlinking, setIsBlinking] = useState(false);
@@ -326,27 +332,27 @@ export function BrandAvatar({
 
       if (!engine.reducedMotion) {
         // Variant-specific autonomous eye choreography
-        if (variant === 'thinking') {
+        if (variant === "thinking") {
           const wave = Math.sin(now / 720);
           const lift = -2.9 - Math.abs(Math.cos(now / 1440)) * 1.4;
           tLX = wave * 3.6;
           tLY = lift;
           tRX = wave * 3.6;
           tRY = lift;
-        } else if (variant === 'loading') {
+        } else if (variant === "loading") {
           const scan = Math.sin(now / 360) * 4.4;
           tLX = scan;
           tLY = 0;
           tRX = scan;
           tRY = 0;
-        } else if (variant === 'searching') {
+        } else if (variant === "searching") {
           const scanX = Math.cos(now / 520) * 4.2;
           const scanY = Math.sin(now / 1040) * 2.1;
           tLX = scanX;
           tLY = scanY;
           tRX = scanX;
           tRY = scanY;
-        } else if (variant === 'coding') {
+        } else if (variant === "coding") {
           const readX = Math.sin(now / 420) * 3.2;
           tLX = readX;
           tLY = 1.4;
@@ -371,14 +377,20 @@ export function BrandAvatar({
               const strength = Math.min(1, dist / 220);
               return {
                 ox: Math.cos(angle) * 4.2 * strength,
-                oy: Math.sin(angle) * 4.6 * strength
+                oy: Math.sin(angle) * 4.6 * strength,
               };
             };
 
-            const left = computeEye(rect.left + LEFT_EYE.cx * sx, rect.top + LEFT_EYE.cy * sy);
-            const right = computeEye(rect.left + RIGHT_EYE.cx * sx, rect.top + RIGHT_EYE.cy * sy);
+            const left = computeEye(
+              rect.left + LEFT_EYE.cx * sx,
+              rect.top + LEFT_EYE.cy * sy,
+            );
+            const right = computeEye(
+              rect.left + RIGHT_EYE.cx * sx,
+              rect.top + RIGHT_EYE.cy * sy,
+            );
 
-            if (variant === 'thinking' || variant === 'loading') {
+            if (variant === "thinking" || variant === "loading") {
               tLX = tLX * 0.68 + left.ox * 0.32;
               tLY = tLY * 0.68 + left.oy * 0.32;
               tRX = tRX * 0.68 + right.ox * 0.32;
@@ -390,9 +402,20 @@ export function BrandAvatar({
               tRY = right.oy;
             }
 
-            const normX = Math.max(-1, Math.min(1, (mx - (rect.left + rect.width / 2)) / 480));
-            const normY = Math.max(-1, Math.min(1, (my - (rect.top + rect.height / 2)) / 480));
-            const tiltMult = variant === 'listening' ? 8.5 : variant === 'sleeping' ? 2.2 : 5.5;
+            const normX = Math.max(
+              -1,
+              Math.min(1, (mx - (rect.left + rect.width / 2)) / 480),
+            );
+            const normY = Math.max(
+              -1,
+              Math.min(1, (my - (rect.top + rect.height / 2)) / 480),
+            );
+            const tiltMult =
+              variant === "listening"
+                ? 8.5
+                : variant === "sleeping"
+                  ? 2.2
+                  : 5.5;
             tSX = normX * 4.2;
             tSY = normY * 3.5;
             tTY = normX * tiltMult;
@@ -415,19 +438,19 @@ export function BrandAvatar({
 
       if (tiltRef.current) {
         tiltRef.current.style.transform = `translate3d(${s.shiftX.toFixed(2)}px, ${s.shiftY.toFixed(
-          2
+          2,
         )}px, 0) rotateX(${s.tiltX.toFixed(2)}deg) rotateY(${s.tiltY.toFixed(2)}deg)`;
       }
       if (leftPupilRef.current) {
         leftPupilRef.current.setAttribute(
-          'transform',
-          `translate(${s.leftX.toFixed(2)}, ${s.leftY.toFixed(2)})`
+          "transform",
+          `translate(${s.leftX.toFixed(2)}, ${s.leftY.toFixed(2)})`,
         );
       }
       if (rightPupilRef.current) {
         rightPupilRef.current.setAttribute(
-          'transform',
-          `translate(${s.rightX.toFixed(2)}, ${s.rightY.toFixed(2)})`
+          "transform",
+          `translate(${s.rightX.toFixed(2)}, ${s.rightY.toFixed(2)})`,
         );
       }
     };
@@ -437,7 +460,7 @@ export function BrandAvatar({
 
   // Natural blinking with occasional double-blink
   useEffect(() => {
-    const noBlinkVariants = ['sleeping', 'happy', 'success', 'error'];
+    const noBlinkVariants = ["sleeping", "happy", "success", "error"];
     if (noBlinkVariants.includes(variant)) {
       setIsBlinking(false);
       return undefined;
@@ -449,7 +472,7 @@ export function BrandAvatar({
     let t4;
 
     const schedule = () => {
-      const baseDelay = variant === 'speaking' ? 2200 : 3000;
+      const baseDelay = variant === "speaking" ? 2200 : 3000;
       const delay = baseDelay + Math.random() * 2000;
       t1 = setTimeout(() => {
         setIsBlinking(true);
@@ -488,17 +511,17 @@ export function BrandAvatar({
       setClickActive(true);
       if (clickTimerRef.current) clearTimeout(clickTimerRef.current);
 
-      if (variant === 'sleeping') {
+      if (variant === "sleeping") {
         setTimeout(() => setIsBlinking(true), 240);
         setTimeout(() => setIsBlinking(false), 380);
       }
 
       clickTimerRef.current = setTimeout(
         () => setClickActive(false),
-        variant === 'sleeping' ? 1200 : 700
+        variant === "sleeping" ? 1200 : 700,
       );
     },
-    [interactive, variant, onClick]
+    [interactive, variant, onClick],
   );
 
   useEffect(() => {
@@ -508,43 +531,59 @@ export function BrandAvatar({
   }, []);
 
   // Eye style resolution
-  const isCyber = variant === 'cyber';
-  const isError = variant === 'error';
-  const isLove = variant === 'love';
-  const isCelebrating = variant === 'celebrating';
-  const isConfused = variant === 'confused';
-  const isSearching = variant === 'searching';
-  const isCoding = variant === 'coding';
-  const isWideEyes = variant === 'listening' || variant === 'alert';
+  const isCyber = variant === "cyber";
+  const isError = variant === "error";
+  const isLove = variant === "love";
+  const isCelebrating = variant === "celebrating";
+  const isConfused = variant === "confused";
+  const isSearching = variant === "searching";
+  const isCoding = variant === "coding";
+  const isWideEyes = variant === "listening" || variant === "alert";
 
   const showHappyEyes =
-    variant === 'happy' ||
-    variant === 'success' ||
-    (clickActive && !['sleeping', 'alert', 'cyber', 'error', 'love', 'celebrating'].includes(variant));
-  const showSleepingEyes = variant === 'sleeping' && !clickActive;
+    variant === "happy" ||
+    variant === "success" ||
+    (clickActive &&
+      !["sleeping", "alert", "cyber", "error", "love", "celebrating"].includes(
+        variant,
+      ));
+  const showSleepingEyes = variant === "sleeping" && !clickActive;
 
   // Ambient body motion
   const bodyAnimStyle = (() => {
-    if (variant === 'speaking') return { animation: 'baSpeakBounce 1.15s ease-in-out infinite' };
-    if (variant === 'sleeping') return { animation: 'baSleepBreath 4.2s ease-in-out infinite' };
-    if (variant === 'listening') return { animation: 'baListenTilt 3.4s ease-in-out infinite' };
-    if (variant === 'confused') return { animation: 'baConfusedTilt 3.2s ease-in-out infinite' };
-    if (variant === 'celebrating') return { animation: 'baCelebrateBounce 1.2s ease-in-out infinite' };
-    if (variant === 'error') return { animation: 'baErrorShake 3.4s ease-in-out infinite' };
-    return { animation: 'baLevitate 4.4s ease-in-out infinite' };
+    if (variant === "speaking")
+      return { animation: "baSpeakBounce 1.15s ease-in-out infinite" };
+    if (variant === "sleeping")
+      return { animation: "baSleepBreath 4.2s ease-in-out infinite" };
+    if (variant === "listening")
+      return { animation: "baListenTilt 3.4s ease-in-out infinite" };
+    if (variant === "confused")
+      return { animation: "baConfusedTilt 3.2s ease-in-out infinite" };
+    if (variant === "celebrating")
+      return { animation: "baCelebrateBounce 1.2s ease-in-out infinite" };
+    if (variant === "error")
+      return { animation: "baErrorShake 3.4s ease-in-out infinite" };
+    return { animation: "baLevitate 4.4s ease-in-out infinite" };
   })();
 
   // Click override animation
   const clickAnimStyle = (() => {
     if (!clickActive) return {};
-    if (variant === 'alert' || variant === 'error' || variant === 'confused') {
-      return { animation: 'baWiggle 0.55s ease-in-out' };
+    if (variant === "alert" || variant === "error" || variant === "confused") {
+      return { animation: "baWiggle 0.55s ease-in-out" };
     }
-    if (variant === 'happy' || variant === 'celebrating' || variant === 'success') {
-      return { animation: 'baHappyHop 0.68s cubic-bezier(0.34, 1.56, 0.64, 1)' };
+    if (
+      variant === "happy" ||
+      variant === "celebrating" ||
+      variant === "success"
+    ) {
+      return {
+        animation: "baHappyHop 0.68s cubic-bezier(0.34, 1.56, 0.64, 1)",
+      };
     }
-    if (variant === 'sleeping') return { animation: 'baWakeNudge 0.45s ease-out' };
-    return { animation: 'baBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1)' };
+    if (variant === "sleeping")
+      return { animation: "baWakeNudge 0.45s ease-out" };
+    return { animation: "baBounce 0.65s cubic-bezier(0.34, 1.56, 0.64, 1)" };
   })();
 
   // Unique SVG definition IDs via React useId()
@@ -557,9 +596,21 @@ export function BrandAvatar({
 
   // Dynamic eye dimensions per variant
   const leftEyeRx = isWideEyes ? 12.2 : isConfused ? 12.8 : 11.2;
-  const leftEyeRy = isWideEyes ? 13.8 : isSearching ? 8.8 : isConfused ? 14.0 : 12.6;
+  const leftEyeRy = isWideEyes
+    ? 13.8
+    : isSearching
+      ? 8.8
+      : isConfused
+        ? 14.0
+        : 12.6;
   const rightEyeRx = isWideEyes ? 12.2 : isConfused ? 9.2 : 11.2;
-  const rightEyeRy = isWideEyes ? 13.8 : isSearching ? 8.8 : isConfused ? 10.0 : 12.6;
+  const rightEyeRy = isWideEyes
+    ? 13.8
+    : isSearching
+      ? 8.8
+      : isConfused
+        ? 10.0
+        : 12.6;
   const pupilR = isWideEyes ? 6.1 : isSearching ? 4.9 : 5.6;
 
   const lightStop = adjustHex(color, 10);
@@ -568,10 +619,10 @@ export function BrandAvatar({
   return (
     <div
       className={`relative inline-flex flex-col items-center justify-center select-none ${className}`}
-      style={{ perspective: '800px' }}
+      style={{ perspective: "800px" }}
     >
       {/* Background Aura / Halo Effects for Specific Variants */}
-      {variant === 'listening' && (
+      {variant === "listening" && (
         <div
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
           aria-hidden="true"
@@ -581,7 +632,7 @@ export function BrandAvatar({
             style={{
               width: size * 0.92,
               height: size * 0.92,
-              animation: 'baSonar 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite'
+              animation: "baSonar 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite",
             }}
           />
           <span
@@ -589,13 +640,14 @@ export function BrandAvatar({
             style={{
               width: size * 0.92,
               height: size * 0.92,
-              animation: 'baSonar 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite 1.1s'
+              animation:
+                "baSonar 2.2s cubic-bezier(0.2, 0.6, 0.3, 1) infinite 1.1s",
             }}
           />
         </div>
       )}
 
-      {variant === 'alert' && (
+      {variant === "alert" && (
         <div
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
           aria-hidden="true"
@@ -605,13 +657,13 @@ export function BrandAvatar({
             style={{
               width: size * 0.94,
               height: size * 0.94,
-              animation: 'baSonar 2s ease-out infinite'
+              animation: "baSonar 2s ease-out infinite",
             }}
           />
         </div>
       )}
 
-      {variant === 'success' && (
+      {variant === "success" && (
         <div
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
           aria-hidden="true"
@@ -621,13 +673,13 @@ export function BrandAvatar({
             style={{
               width: size * 0.9,
               height: size * 0.9,
-              animation: 'baSuccessRing 2.4s ease-out infinite'
+              animation: "baSuccessRing 2.4s ease-out infinite",
             }}
           />
         </div>
       )}
 
-      {variant === 'error' && (
+      {variant === "error" && (
         <div
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
           aria-hidden="true"
@@ -639,7 +691,7 @@ export function BrandAvatar({
         </div>
       )}
 
-      {variant === 'love' && (
+      {variant === "love" && (
         <div
           className="pointer-events-none absolute inset-0 flex items-center justify-center"
           aria-hidden="true"
@@ -666,26 +718,29 @@ export function BrandAvatar({
       {/* Interactive Levitating + Magnetic 3D Wrapper */}
       <div
         onClick={handleClick}
-        role={interactive ? 'button' : undefined}
+        role={interactive ? "button" : undefined}
         tabIndex={interactive ? 0 : undefined}
         aria-label={`Brand AI Avatar in ${variant} state`}
         onKeyDown={(e) => {
-          if (interactive && (e.key === 'Enter' || e.key === ' ')) {
+          if (interactive && (e.key === "Enter" || e.key === " ")) {
             e.preventDefault();
             handleClick(e);
           }
         }}
-        className={`ba-motion-safe ${interactive ? 'cursor-pointer outline-none rounded-2xl' : ''}`}
+        className={`ba-motion-safe ${interactive ? "cursor-pointer outline-none rounded-2xl" : ""}`}
         style={bodyAnimStyle}
       >
         <div
           ref={tiltRef}
           style={{
-            transformStyle: 'preserve-3d',
-            willChange: 'transform'
+            transformStyle: "preserve-3d",
+            willChange: "transform",
           }}
         >
-          <div className="ba-motion-safe" style={{ ...clickAnimStyle, transformOrigin: 'center bottom' }}>
+          <div
+            className="ba-motion-safe"
+            style={{ ...clickAnimStyle, transformOrigin: "center bottom" }}
+          >
             <svg
               ref={svgRef}
               width={size}
@@ -700,13 +755,27 @@ export function BrandAvatar({
               <defs>
                 {/* Logo Base Fill */}
                 {isCyber ? (
-                  <linearGradient id={logoFillId} x1="28" y1="22" x2="174" y2="180" gradientUnits="userSpaceOnUse">
+                  <linearGradient
+                    id={logoFillId}
+                    x1="28"
+                    y1="22"
+                    x2="174"
+                    y2="180"
+                    gradientUnits="userSpaceOnUse"
+                  >
                     <stop offset="0%" stopColor="#06B6D4" />
                     <stop offset="48%" stopColor="#2563EB" />
                     <stop offset="100%" stopColor="#1E3A8A" />
                   </linearGradient>
                 ) : (
-                  <linearGradient id={logoFillId} x1="34" y1="24" x2="170" y2="178" gradientUnits="userSpaceOnUse">
+                  <linearGradient
+                    id={logoFillId}
+                    x1="34"
+                    y1="24"
+                    x2="170"
+                    y2="178"
+                    gradientUnits="userSpaceOnUse"
+                  >
                     <stop offset="0%" stopColor={lightStop} />
                     <stop offset="52%" stopColor={color} />
                     <stop offset="100%" stopColor={darkStop} />
@@ -714,25 +783,49 @@ export function BrandAvatar({
                 )}
 
                 {/* Shimmer / Holographic Sweep Gradient */}
-                <linearGradient id={shimmerId} x1="0%" y1="0%" x2="100%" y2="100%">
+                <linearGradient
+                  id={shimmerId}
+                  x1="0%"
+                  y1="0%"
+                  x2="100%"
+                  y2="100%"
+                >
                   <stop offset="0%" stopColor="#FFFFFF" stopOpacity="0" />
-                  <stop offset="45%" stopColor={isCyber ? '#67E8F9' : '#FFFFFF'} stopOpacity="0" />
-                  <stop offset="50%" stopColor={isCyber ? '#A5F3FC' : '#FFFFFF'} stopOpacity={isCyber ? '0.52' : '0.4'} />
-                  <stop offset="55%" stopColor={isCyber ? '#67E8F9' : '#FFFFFF'} stopOpacity="0" />
+                  <stop
+                    offset="45%"
+                    stopColor={isCyber ? "#67E8F9" : "#FFFFFF"}
+                    stopOpacity="0"
+                  />
+                  <stop
+                    offset="50%"
+                    stopColor={isCyber ? "#A5F3FC" : "#FFFFFF"}
+                    stopOpacity={isCyber ? "0.52" : "0.4"}
+                  />
+                  <stop
+                    offset="55%"
+                    stopColor={isCyber ? "#67E8F9" : "#FFFFFF"}
+                    stopOpacity="0"
+                  />
                   <stop offset="100%" stopColor="#FFFFFF" stopOpacity="0" />
                   <animateTransform
                     attributeName="gradientTransform"
                     type="translate"
                     from="-1.2 -0.4"
                     to="1.2 0.4"
-                    dur={isCyber ? '3s' : '2.1s'}
+                    dur={isCyber ? "3s" : "2.1s"}
                     repeatCount="indefinite"
                   />
                 </linearGradient>
 
                 {/* Glow Filter for Cyber & Coding */}
                 {(isCyber || isCoding) && (
-                  <filter id={glowId} x="-40%" y="-40%" width="180%" height="180%">
+                  <filter
+                    id={glowId}
+                    x="-40%"
+                    y="-40%"
+                    width="180%"
+                    height="180%"
+                  >
                     <feGaussianBlur stdDeviation="2.8" result="blur" />
                     <feMerge>
                       <feMergeNode in="blur" />
@@ -745,15 +838,25 @@ export function BrandAvatar({
                   <path d={LOGO_PATH} />
                 </clipPath>
                 <clipPath id={leftClipId}>
-                  <ellipse cx={LEFT_EYE.cx} cy={LEFT_EYE.cy} rx={leftEyeRx} ry={leftEyeRy} />
+                  <ellipse
+                    cx={LEFT_EYE.cx}
+                    cy={LEFT_EYE.cy}
+                    rx={leftEyeRx}
+                    ry={leftEyeRy}
+                  />
                 </clipPath>
                 <clipPath id={rightClipId}>
-                  <ellipse cx={RIGHT_EYE.cx} cy={RIGHT_EYE.cy} rx={rightEyeRx} ry={rightEyeRy} />
+                  <ellipse
+                    cx={RIGHT_EYE.cx}
+                    cy={RIGHT_EYE.cy}
+                    rx={rightEyeRx}
+                    ry={rightEyeRy}
+                  />
                 </clipPath>
               </defs>
 
               {/* LOADING: Dual-Arc Orbital Progress Ring */}
-              {variant === 'loading' && (
+              {variant === "loading" && (
                 <g aria-hidden="true">
                   <circle
                     cx="100"
@@ -765,7 +868,10 @@ export function BrandAvatar({
                     strokeDasharray="115 475"
                     opacity="0.85"
                     className="ba-motion-safe"
-                    style={{ transformOrigin: '100px 104px', animation: 'baSpin 1.35s linear infinite' }}
+                    style={{
+                      transformOrigin: "100px 104px",
+                      animation: "baSpin 1.35s linear infinite",
+                    }}
                   />
                   <circle
                     cx="100"
@@ -777,7 +883,10 @@ export function BrandAvatar({
                     strokeDasharray="75 465"
                     opacity="0.65"
                     className="ba-motion-safe"
-                    style={{ transformOrigin: '100px 104px', animation: 'baSpinReverse 1.9s linear infinite' }}
+                    style={{
+                      transformOrigin: "100px 104px",
+                      animation: "baSpinReverse 1.9s linear infinite",
+                    }}
                   />
                 </g>
               )}
@@ -787,7 +896,10 @@ export function BrandAvatar({
                 <g aria-hidden="true">
                   <g
                     className="ba-motion-safe"
-                    style={{ transformOrigin: '100px 102px', animation: 'baRadarSweep 3.2s linear infinite' }}
+                    style={{
+                      transformOrigin: "100px 102px",
+                      animation: "baRadarSweep 3.2s linear infinite",
+                    }}
                   >
                     <path
                       d="M 100 10 A 92 92 0 0 1 174 47"
@@ -801,16 +913,35 @@ export function BrandAvatar({
                   {/* Floating Magnifier Glyph */}
                   <g
                     className="ba-motion-safe"
-                    style={{ transformOrigin: '24px 36px', animation: 'baCodeFloat 2.4s ease-in-out infinite' }}
+                    style={{
+                      transformOrigin: "24px 36px",
+                      animation: "baCodeFloat 2.4s ease-in-out infinite",
+                    }}
                   >
-                    <circle cx="24" cy="34" r="9" stroke="#0EA5E9" strokeWidth="3.2" fill="#E0F2FE" fillOpacity="0.65" />
-                    <line x1="31" y1="41" x2="38" y2="48" stroke="#0EA5E9" strokeWidth="3.5" strokeLinecap="round" />
+                    <circle
+                      cx="24"
+                      cy="34"
+                      r="9"
+                      stroke="#0EA5E9"
+                      strokeWidth="3.2"
+                      fill="#E0F2FE"
+                      fillOpacity="0.65"
+                    />
+                    <line
+                      x1="31"
+                      y1="41"
+                      x2="38"
+                      y2="48"
+                      stroke="#0EA5E9"
+                      strokeWidth="3.5"
+                      strokeLinecap="round"
+                    />
                   </g>
                 </g>
               )}
 
               {/* THINKING: 3 Orbiting Neural Spark Dots */}
-              {variant === 'thinking' && (
+              {variant === "thinking" && (
                 <g aria-hidden="true">
                   <circle
                     cx="82"
@@ -818,7 +949,9 @@ export function BrandAvatar({
                     r="4.2"
                     fill="#38BDF8"
                     className="ba-motion-safe"
-                    style={{ animation: 'baOrbitDot 1.2s ease-in-out infinite 0s' }}
+                    style={{
+                      animation: "baOrbitDot 1.2s ease-in-out infinite 0s",
+                    }}
                   />
                   <circle
                     cx="100"
@@ -826,7 +959,9 @@ export function BrandAvatar({
                     r="4.8"
                     fill={color}
                     className="ba-motion-safe"
-                    style={{ animation: 'baOrbitDot 1.2s ease-in-out infinite 0.2s' }}
+                    style={{
+                      animation: "baOrbitDot 1.2s ease-in-out infinite 0.2s",
+                    }}
                   />
                   <circle
                     cx="118"
@@ -834,25 +969,33 @@ export function BrandAvatar({
                     r="4.2"
                     fill="#38BDF8"
                     className="ba-motion-safe"
-                    style={{ animation: 'baOrbitDot 1.2s ease-in-out infinite 0.4s' }}
+                    style={{
+                      animation: "baOrbitDot 1.2s ease-in-out infinite 0.4s",
+                    }}
                   />
                 </g>
               )}
 
               {/* HAPPY: Floating Sparkle Stars */}
-              {variant === 'happy' && (
+              {variant === "happy" && (
                 <g aria-hidden="true">
                   <path
                     d="M 24 38 L 27 45 L 34 48 L 27 51 L 24 58 L 21 51 L 14 48 L 21 45 Z"
                     fill="#F59E0B"
                     className="ba-motion-safe"
-                    style={{ transformOrigin: '24px 48px', animation: 'baSparkle 2.2s ease-in-out infinite' }}
+                    style={{
+                      transformOrigin: "24px 48px",
+                      animation: "baSparkle 2.2s ease-in-out infinite",
+                    }}
                   />
                   <path
                     d="M 182 22 L 184.5 27.5 L 190 30 L 184.5 32.5 L 182 38 L 179.5 32.5 L 174 30 L 179.5 27.5 Z"
                     fill="#38BDF8"
                     className="ba-motion-safe"
-                    style={{ transformOrigin: '182px 30px', animation: 'baSparkle 2.2s ease-in-out infinite 0.8s' }}
+                    style={{
+                      transformOrigin: "182px 30px",
+                      animation: "baSparkle 2.2s ease-in-out infinite 0.8s",
+                    }}
                   />
                   <circle
                     cx="184"
@@ -860,20 +1003,30 @@ export function BrandAvatar({
                     r="3.2"
                     fill="#FBBF24"
                     className="ba-motion-safe"
-                    style={{ transformOrigin: '184px 108px', animation: 'baSparkle 2.4s ease-in-out infinite 0.4s' }}
+                    style={{
+                      transformOrigin: "184px 108px",
+                      animation: "baSparkle 2.4s ease-in-out infinite 0.4s",
+                    }}
                   />
                 </g>
               )}
 
               {/* SLEEPING: Drifting Z z Bubbles */}
-              {variant === 'sleeping' && !clickActive && (
-                <g aria-hidden="true" fill="#64748B" fontFamily="system-ui, sans-serif" fontWeight="700">
+              {variant === "sleeping" && !clickActive && (
+                <g
+                  aria-hidden="true"
+                  fill="#64748B"
+                  fontFamily="system-ui, sans-serif"
+                  fontWeight="700"
+                >
                   <text
                     x="156"
                     y="32"
                     fontSize="14"
                     className="ba-motion-safe"
-                    style={{ animation: 'baFloatZ 3.2s ease-in-out infinite 0s' }}
+                    style={{
+                      animation: "baFloatZ 3.2s ease-in-out infinite 0s",
+                    }}
                   >
                     z
                   </text>
@@ -882,7 +1035,9 @@ export function BrandAvatar({
                     y="20"
                     fontSize="19"
                     className="ba-motion-safe"
-                    style={{ animation: 'baFloatZ 3.2s ease-in-out infinite 1.4s' }}
+                    style={{
+                      animation: "baFloatZ 3.2s ease-in-out infinite 1.4s",
+                    }}
                   >
                     Z
                   </text>
@@ -903,7 +1058,9 @@ export function BrandAvatar({
                     y="44"
                     fontSize="17"
                     className="ba-motion-safe"
-                    style={{ animation: 'baCodeFloat 2.4s ease-in-out infinite 0s' }}
+                    style={{
+                      animation: "baCodeFloat 2.4s ease-in-out infinite 0s",
+                    }}
                   >
                     &lt;/&gt;
                   </text>
@@ -913,7 +1070,9 @@ export function BrandAvatar({
                     fontSize="14"
                     fill="#38BDF8"
                     className="ba-motion-safe"
-                    style={{ animation: 'baCodeFloat 2.4s ease-in-out infinite 0.9s' }}
+                    style={{
+                      animation: "baCodeFloat 2.4s ease-in-out infinite 0.9s",
+                    }}
                   >
                     {`{}`}
                   </text>
@@ -931,7 +1090,11 @@ export function BrandAvatar({
                     rx="1.5"
                     fill="#F59E0B"
                     className="ba-motion-safe"
-                    style={{ '--dx': '-18px', '--dy': '-22px', animation: 'baConfettiPop 1.8s ease-out infinite 0s' }}
+                    style={{
+                      "--dx": "-18px",
+                      "--dy": "-22px",
+                      animation: "baConfettiPop 1.8s ease-out infinite 0s",
+                    }}
                   />
                   <circle
                     cx="168"
@@ -939,7 +1102,11 @@ export function BrandAvatar({
                     r="4"
                     fill="#EC4899"
                     className="ba-motion-safe"
-                    style={{ '--dx': '18px', '--dy': '-20px', animation: 'baConfettiPop 1.8s ease-out infinite 0.3s' }}
+                    style={{
+                      "--dx": "18px",
+                      "--dy": "-20px",
+                      animation: "baConfettiPop 1.8s ease-out infinite 0.3s",
+                    }}
                   />
                   <rect
                     x="174"
@@ -949,7 +1116,11 @@ export function BrandAvatar({
                     rx="1.5"
                     fill="#10B981"
                     className="ba-motion-safe"
-                    style={{ '--dx': '18px', '--dy': '-8px', animation: 'baConfettiPop 1.8s ease-out infinite 0.6s' }}
+                    style={{
+                      "--dx": "18px",
+                      "--dy": "-8px",
+                      animation: "baConfettiPop 1.8s ease-out infinite 0.6s",
+                    }}
                   />
                   <circle
                     cx="24"
@@ -957,13 +1128,21 @@ export function BrandAvatar({
                     r="3.8"
                     fill="#8B5CF6"
                     className="ba-motion-safe"
-                    style={{ '--dx': '-16px', '--dy': '-10px', animation: 'baConfettiPop 1.8s ease-out infinite 0.9s' }}
+                    style={{
+                      "--dx": "-16px",
+                      "--dy": "-10px",
+                      animation: "baConfettiPop 1.8s ease-out infinite 0.9s",
+                    }}
                   />
                   <path
                     d="M 100 12 L 102.5 17.5 L 108 20 L 102.5 22.5 L 100 28 L 97.5 22.5 L 92 20 L 97.5 17.5 Z"
                     fill="#FBBF24"
                     className="ba-motion-safe"
-                    style={{ '--dx': '0px', '--dy': '-16px', animation: 'baConfettiPop 1.8s ease-out infinite 0.45s' }}
+                    style={{
+                      "--dx": "0px",
+                      "--dy": "-16px",
+                      animation: "baConfettiPop 1.8s ease-out infinite 0.45s",
+                    }}
                   />
                 </g>
               )}
@@ -975,13 +1154,17 @@ export function BrandAvatar({
                     d="M 28 46 C 28 42, 22 40, 22 45 C 22 49, 28 53, 28 53 C 28 53, 34 49, 34 45 C 34 40, 28 42, 28 46 Z"
                     fill="#FB7185"
                     className="ba-motion-safe"
-                    style={{ animation: 'baFloatHeart 2.4s ease-in-out infinite 0s' }}
+                    style={{
+                      animation: "baFloatHeart 2.4s ease-in-out infinite 0s",
+                    }}
                   />
                   <path
                     d="M 176 34 C 176 31, 171 29.5, 171 33.5 C 171 36.5, 176 40, 176 40 C 176 40, 181 36.5, 181 33.5 C 181 29.5, 176 31, 176 34 Z"
                     fill="#F43F5E"
                     className="ba-motion-safe"
-                    style={{ animation: 'baFloatHeart 2.4s ease-in-out infinite 1.1s' }}
+                    style={{
+                      animation: "baFloatHeart 2.4s ease-in-out infinite 1.1s",
+                    }}
                   />
                 </g>
               )}
@@ -997,7 +1180,10 @@ export function BrandAvatar({
                     fontFamily="system-ui, sans-serif"
                     fill="#F59E0B"
                     className="ba-motion-safe"
-                    style={{ transformOrigin: '174px 22px', animation: 'baQuestionBob 2s ease-in-out infinite' }}
+                    style={{
+                      transformOrigin: "174px 22px",
+                      animation: "baQuestionBob 2s ease-in-out infinite",
+                    }}
                   >
                     ?
                   </text>
@@ -1010,17 +1196,29 @@ export function BrandAvatar({
               <path d={LOGO_PATH} fill={`url(#${logoFillId})`} />
 
               {/* Shimmer Sweep & Cyber Rim Highlight Clipped Inside Logo */}
-              {(variant === 'thinking' || isCyber) && (
+              {(variant === "thinking" || isCyber) && (
                 <g clipPath={`url(#${logoClipId})`} pointerEvents="none">
-                  <rect x="0" y="0" width="200" height="200" fill={`url(#${shimmerId})`} />
+                  <rect
+                    x="0"
+                    y="0"
+                    width="200"
+                    height="200"
+                    fill={`url(#${shimmerId})`}
+                  />
                   {isCyber && (
-                    <path d={LOGO_PATH} fill="none" stroke="#67E8F9" strokeWidth="2.4" opacity="0.55" />
+                    <path
+                      d={LOGO_PATH}
+                      fill="none"
+                      stroke="#67E8F9"
+                      strokeWidth="2.4"
+                      opacity="0.55"
+                    />
                   )}
                 </g>
               )}
 
               {/* ALERT: Pulsing "!" Indicator Badge on Top-Right Shoulder */}
-              {variant === 'alert' && (
+              {variant === "alert" && (
                 <g aria-hidden="true">
                   <circle
                     cx="166"
@@ -1028,18 +1226,43 @@ export function BrandAvatar({
                     r="13"
                     fill="#EF4444"
                     className="ba-motion-safe"
-                    style={{ transformOrigin: '166px 34px', animation: 'baAlertPing 1.6s cubic-bezier(0, 0, 0.2, 1) infinite' }}
+                    style={{
+                      transformOrigin: "166px 34px",
+                      animation:
+                        "baAlertPing 1.6s cubic-bezier(0, 0, 0.2, 1) infinite",
+                    }}
                   />
-                  <circle cx="166" cy="34" r="13" fill="#EF4444" stroke="#FFFFFF" strokeWidth="3.2" />
-                  <rect x="164.2" y="26.5" width="3.6" height="9.2" rx="1.8" fill="#FFFFFF" />
+                  <circle
+                    cx="166"
+                    cy="34"
+                    r="13"
+                    fill="#EF4444"
+                    stroke="#FFFFFF"
+                    strokeWidth="3.2"
+                  />
+                  <rect
+                    x="164.2"
+                    y="26.5"
+                    width="3.6"
+                    height="9.2"
+                    rx="1.8"
+                    fill="#FFFFFF"
+                  />
                   <circle cx="166" cy="39.5" r="2" fill="#FFFFFF" />
                 </g>
               )}
 
               {/* SUCCESS: Emerald Checkmark Badge Pop */}
-              {variant === 'success' && (
+              {variant === "success" && (
                 <g aria-hidden="true">
-                  <circle cx="166" cy="34" r="14" fill="#10B981" stroke="#FFFFFF" strokeWidth="3.2" />
+                  <circle
+                    cx="166"
+                    cy="34"
+                    r="14"
+                    fill="#10B981"
+                    stroke="#FFFFFF"
+                    strokeWidth="3.2"
+                  />
                   <path
                     d="M 159.5 34.2 L 164 38.7 L 172.8 29.8"
                     stroke="#FFFFFF"
@@ -1059,14 +1282,14 @@ export function BrandAvatar({
                 <g filter={`url(#${glowId})`}>
                   {[
                     { eye: LEFT_EYE, ref: leftPupilRef },
-                    { eye: RIGHT_EYE, ref: rightPupilRef }
+                    { eye: RIGHT_EYE, ref: rightPupilRef },
                   ].map(({ eye, ref }, idx) => (
                     <g
                       key={idx}
                       style={{
                         transformOrigin: `${eye.cx}px ${eye.cy}px`,
-                        transform: isBlinking ? 'scaleY(0.1)' : 'scaleY(1)',
-                        transition: 'transform 0.08s ease'
+                        transform: isBlinking ? "scaleY(0.1)" : "scaleY(1)",
+                        transition: "transform 0.08s ease",
                       }}
                     >
                       <rect
@@ -1080,8 +1303,20 @@ export function BrandAvatar({
                         strokeWidth="1.8"
                       />
                       <g ref={ref}>
-                        <rect x={eye.cx - 5.2} y={eye.cy - 5.2} width="10.4" height="10.4" rx="3.8" fill="#67E8F9" />
-                        <circle cx={eye.cx + 1.8} cy={eye.cy - 1.8} r="1.7" fill="#FFFFFF" />
+                        <rect
+                          x={eye.cx - 5.2}
+                          y={eye.cy - 5.2}
+                          width="10.4"
+                          height="10.4"
+                          rx="3.8"
+                          fill="#67E8F9"
+                        />
+                        <circle
+                          cx={eye.cx + 1.8}
+                          cy={eye.cy - 1.8}
+                          r="1.7"
+                          fill="#FFFFFF"
+                        />
                       </g>
                     </g>
                   ))}
@@ -1095,20 +1330,47 @@ export function BrandAvatar({
                     strokeWidth="2"
                     strokeLinecap="round"
                     className="ba-motion-safe"
-                    style={{ animation: 'baScanLine 2.1s ease-in-out infinite' }}
+                    style={{
+                      animation: "baScanLine 2.1s ease-in-out infinite",
+                    }}
                   />
                 </g>
               ) : isError ? (
                 /* ERROR: Crisp White "X" Eyes */
                 <g stroke="#FFFFFF" strokeWidth="4.6" strokeLinecap="round">
-                  <line x1={LEFT_EYE.cx - 8} y1={LEFT_EYE.cy - 8} x2={LEFT_EYE.cx + 8} y2={LEFT_EYE.cy + 8} />
-                  <line x1={LEFT_EYE.cx + 8} y1={LEFT_EYE.cy - 8} x2={LEFT_EYE.cx - 8} y2={LEFT_EYE.cy + 8} />
-                  <line x1={RIGHT_EYE.cx - 8} y1={RIGHT_EYE.cy - 8} x2={RIGHT_EYE.cx + 8} y2={RIGHT_EYE.cy + 8} />
-                  <line x1={RIGHT_EYE.cx + 8} y1={RIGHT_EYE.cy - 8} x2={RIGHT_EYE.cx - 8} y2={RIGHT_EYE.cy + 8} />
+                  <line
+                    x1={LEFT_EYE.cx - 8}
+                    y1={LEFT_EYE.cy - 8}
+                    x2={LEFT_EYE.cx + 8}
+                    y2={LEFT_EYE.cy + 8}
+                  />
+                  <line
+                    x1={LEFT_EYE.cx + 8}
+                    y1={LEFT_EYE.cy - 8}
+                    x2={LEFT_EYE.cx - 8}
+                    y2={LEFT_EYE.cy + 8}
+                  />
+                  <line
+                    x1={RIGHT_EYE.cx - 8}
+                    y1={RIGHT_EYE.cy - 8}
+                    x2={RIGHT_EYE.cx + 8}
+                    y2={RIGHT_EYE.cy + 8}
+                  />
+                  <line
+                    x1={RIGHT_EYE.cx + 8}
+                    y1={RIGHT_EYE.cy - 8}
+                    x2={RIGHT_EYE.cx - 8}
+                    y2={RIGHT_EYE.cy + 8}
+                  />
                 </g>
               ) : showHappyEyes ? (
                 /* HAPPY / SUCCESS: Curved Crescent Smile Eyes (^ ^) */
-                <g stroke="#FFFFFF" strokeWidth="4.8" strokeLinecap="round" fill="none">
+                <g
+                  stroke="#FFFFFF"
+                  strokeWidth="4.8"
+                  strokeLinecap="round"
+                  fill="none"
+                >
                   <path
                     d={`M ${LEFT_EYE.cx - 10.5} ${LEFT_EYE.cy + 2} Q ${LEFT_EYE.cx} ${LEFT_EYE.cy - 10} ${
                       LEFT_EYE.cx + 10.5
@@ -1122,7 +1384,13 @@ export function BrandAvatar({
                 </g>
               ) : showSleepingEyes ? (
                 /* SLEEPING: Peaceful Closed Curved Eyelids (u u) */
-                <g stroke="#FFFFFF" strokeWidth="4.2" strokeLinecap="round" fill="none" opacity="0.92">
+                <g
+                  stroke="#FFFFFF"
+                  strokeWidth="4.2"
+                  strokeLinecap="round"
+                  fill="none"
+                  opacity="0.92"
+                >
                   <path
                     d={`M ${LEFT_EYE.cx - 10} ${LEFT_EYE.cy - 1} Q ${LEFT_EYE.cx} ${LEFT_EYE.cy + 8.5} ${
                       LEFT_EYE.cx + 10
@@ -1141,11 +1409,18 @@ export function BrandAvatar({
                   <g
                     style={{
                       transformOrigin: `${LEFT_EYE.cx}px ${LEFT_EYE.cy}px`,
-                      transform: isBlinking ? 'scaleY(0.08)' : 'scaleY(1)',
-                      transition: 'transform 0.095s cubic-bezier(0.4, 0, 0.2, 1)'
+                      transform: isBlinking ? "scaleY(0.08)" : "scaleY(1)",
+                      transition:
+                        "transform 0.095s cubic-bezier(0.4, 0, 0.2, 1)",
                     }}
                   >
-                    <ellipse cx={LEFT_EYE.cx} cy={LEFT_EYE.cy} rx={leftEyeRx} ry={leftEyeRy} fill="#FFFFFF" />
+                    <ellipse
+                      cx={LEFT_EYE.cx}
+                      cy={LEFT_EYE.cy}
+                      rx={leftEyeRx}
+                      ry={leftEyeRy}
+                      fill="#FFFFFF"
+                    />
                     <g clipPath={`url(#${leftClipId})`}>
                       <g ref={leftPupilRef}>
                         {isLove ? (
@@ -1163,7 +1438,11 @@ export function BrandAvatar({
                             } ${LEFT_EYE.cy - 2.5} Z`}
                             fill="#F43F5E"
                             className="ba-motion-safe"
-                            style={{ transformOrigin: `${LEFT_EYE.cx}px ${LEFT_EYE.cy}px`, animation: 'baHeartPulse 1.3s ease-in-out infinite' }}
+                            style={{
+                              transformOrigin: `${LEFT_EYE.cx}px ${LEFT_EYE.cy}px`,
+                              animation:
+                                "baHeartPulse 1.3s ease-in-out infinite",
+                            }}
                           />
                         ) : isCelebrating ? (
                           <path
@@ -1178,9 +1457,25 @@ export function BrandAvatar({
                           />
                         ) : (
                           <>
-                            <circle cx={LEFT_EYE.cx} cy={LEFT_EYE.cy} r={pupilR} fill="#0B2239" />
-                            <circle cx={LEFT_EYE.cx + 2} cy={LEFT_EYE.cy - 2.2} r="2.1" fill={isCoding ? '#67E8F9' : '#FFFFFF'} />
-                            <circle cx={LEFT_EYE.cx - 1.8} cy={LEFT_EYE.cy + 2.3} r="0.95" fill="#FFFFFF" opacity="0.72" />
+                            <circle
+                              cx={LEFT_EYE.cx}
+                              cy={LEFT_EYE.cy}
+                              r={pupilR}
+                              fill="#0B2239"
+                            />
+                            <circle
+                              cx={LEFT_EYE.cx + 2}
+                              cy={LEFT_EYE.cy - 2.2}
+                              r="2.1"
+                              fill={isCoding ? "#67E8F9" : "#FFFFFF"}
+                            />
+                            <circle
+                              cx={LEFT_EYE.cx - 1.8}
+                              cy={LEFT_EYE.cy + 2.3}
+                              r="0.95"
+                              fill="#FFFFFF"
+                              opacity="0.72"
+                            />
                           </>
                         )}
                       </g>
@@ -1191,11 +1486,18 @@ export function BrandAvatar({
                   <g
                     style={{
                       transformOrigin: `${RIGHT_EYE.cx}px ${RIGHT_EYE.cy}px`,
-                      transform: isBlinking ? 'scaleY(0.08)' : 'scaleY(1)',
-                      transition: 'transform 0.095s cubic-bezier(0.4, 0, 0.2, 1)'
+                      transform: isBlinking ? "scaleY(0.08)" : "scaleY(1)",
+                      transition:
+                        "transform 0.095s cubic-bezier(0.4, 0, 0.2, 1)",
                     }}
                   >
-                    <ellipse cx={RIGHT_EYE.cx} cy={RIGHT_EYE.cy} rx={rightEyeRx} ry={rightEyeRy} fill="#FFFFFF" />
+                    <ellipse
+                      cx={RIGHT_EYE.cx}
+                      cy={RIGHT_EYE.cy}
+                      rx={rightEyeRx}
+                      ry={rightEyeRy}
+                      fill="#FFFFFF"
+                    />
                     <g clipPath={`url(#${rightClipId})`}>
                       <g ref={rightPupilRef}>
                         {isLove ? (
@@ -1213,7 +1515,11 @@ export function BrandAvatar({
                             }, ${RIGHT_EYE.cx} ${RIGHT_EYE.cy - 2.5} Z`}
                             fill="#F43F5E"
                             className="ba-motion-safe"
-                            style={{ transformOrigin: `${RIGHT_EYE.cx}px ${RIGHT_EYE.cy}px`, animation: 'baHeartPulse 1.3s ease-in-out infinite' }}
+                            style={{
+                              transformOrigin: `${RIGHT_EYE.cx}px ${RIGHT_EYE.cy}px`,
+                              animation:
+                                "baHeartPulse 1.3s ease-in-out infinite",
+                            }}
                           />
                         ) : isCelebrating ? (
                           <path
@@ -1238,7 +1544,7 @@ export function BrandAvatar({
                               cx={RIGHT_EYE.cx + 1.8}
                               cy={RIGHT_EYE.cy - 2}
                               r={isConfused ? 1.6 : 2.1}
-                              fill={isCoding ? '#67E8F9' : '#FFFFFF'}
+                              fill={isCoding ? "#67E8F9" : "#FFFFFF"}
                             />
                             <circle
                               cx={RIGHT_EYE.cx - 1.6}
@@ -1260,7 +1566,7 @@ export function BrandAvatar({
       </div>
 
       {/* SPEAKING: Minimal Pulsing Soundwave Equalizer Bars */}
-      {variant === 'speaking' && (
+      {variant === "speaking" && (
         <div
           className="flex items-center justify-center gap-1 mt-1.5"
           style={{ height: Math.max(10, size * 0.14) }}
@@ -1273,9 +1579,9 @@ export function BrandAvatar({
               style={{
                 backgroundColor: color,
                 width: Math.max(2.5, size * 0.032),
-                height: '100%',
-                transformOrigin: 'center',
-                animation: `baEqBar 0.68s ease-in-out infinite ${delay}s`
+                height: "100%",
+                transformOrigin: "center",
+                animation: `baEqBar 0.68s ease-in-out infinite ${delay}s`,
               }}
             />
           ))}
@@ -1292,34 +1598,34 @@ export function BrandAvatar({
  */
 const VARIANTS = [
   // Core AI
-  { id: 'idle', category: 'Core AI', label: 'Default chat' },
-  { id: 'listening', category: 'Core AI', label: 'Voice input' },
-  { id: 'thinking', category: 'Core AI', label: 'AI reasoning' },
-  { id: 'speaking', category: 'Core AI', label: 'Streaming reply' },
+  { id: "idle", category: "Core AI", label: "Default chat" },
+  { id: "listening", category: "Core AI", label: "Voice input" },
+  { id: "thinking", category: "Core AI", label: "AI reasoning" },
+  { id: "speaking", category: "Core AI", label: "Streaming reply" },
   // Status
-  { id: 'loading', category: 'Status', label: 'Async fetch' },
-  { id: 'success', category: 'Status', label: 'Task verified' },
-  { id: 'error', category: 'Status', label: 'Failed state' },
-  { id: 'alert', category: 'Status', label: 'Needs attention' },
-  { id: 'searching', category: 'Status', label: 'Web lookup' },
+  { id: "loading", category: "Status", label: "Async fetch" },
+  { id: "success", category: "Status", label: "Task verified" },
+  { id: "error", category: "Status", label: "Failed state" },
+  { id: "alert", category: "Status", label: "Needs attention" },
+  { id: "searching", category: "Status", label: "Web lookup" },
   // Expressive
-  { id: 'happy', category: 'Expressive', label: 'Warm welcome' },
-  { id: 'sleeping', category: 'Expressive', label: 'Idle / away' },
-  { id: 'cyber', category: 'Expressive', label: 'Pro AI mode' },
-  { id: 'coding', category: 'Expressive', label: 'Dev assistant' },
-  { id: 'celebrating', category: 'Expressive', label: 'Milestone hit' },
-  { id: 'love', category: 'Expressive', label: 'User feedback' },
-  { id: 'confused', category: 'Expressive', label: 'Needs clarity' }
+  { id: "happy", category: "Expressive", label: "Warm welcome" },
+  { id: "sleeping", category: "Expressive", label: "Idle / away" },
+  { id: "cyber", category: "Expressive", label: "Pro AI mode" },
+  { id: "coding", category: "Expressive", label: "Dev assistant" },
+  { id: "celebrating", category: "Expressive", label: "Milestone hit" },
+  { id: "love", category: "Expressive", label: "User feedback" },
+  { id: "confused", category: "Expressive", label: "Needs clarity" },
 ];
 
-const CATEGORIES = ['All', 'Core AI', 'Status', 'Expressive'];
+const CATEGORIES = ["All", "Core AI", "Status", "Expressive"];
 const SIZES = [48, 72, 96, 120];
 const COLOR_PRESETS = [
-  { name: 'Brand Blue', hex: '#1476BC' },
-  { name: 'Indigo', hex: '#4F46E5' },
-  { name: 'Emerald', hex: '#059669' },
-  { name: 'Rose', hex: '#E11D48' },
-  { name: 'Slate', hex: '#1E293B' }
+  { name: "Brand Blue", hex: "#1476BC" },
+  { name: "Indigo", hex: "#4F46E5" },
+  { name: "Emerald", hex: "#059669" },
+  { name: "Rose", hex: "#E11D48" },
+  { name: "Slate", hex: "#1E293B" },
 ];
 
 /**
@@ -1777,13 +2083,13 @@ async function copyText(text) {
   try {
     await navigator.clipboard.writeText(text);
   } catch {
-    const textarea = document.createElement('textarea');
+    const textarea = document.createElement("textarea");
     textarea.value = text;
-    textarea.style.position = 'fixed';
-    textarea.style.opacity = '0';
+    textarea.style.position = "fixed";
+    textarea.style.opacity = "0";
     document.body.appendChild(textarea);
     textarea.select();
-    document.execCommand('copy');
+    document.execCommand("copy");
     document.body.removeChild(textarea);
   }
 }
@@ -1795,16 +2101,18 @@ async function copyText(text) {
  */
 export default function App() {
   const [dark, setDark] = useState(false);
-  const [category, setCategory] = useState('All');
+  const [category, setCategory] = useState("All");
   const [previewSize, setPreviewSize] = useState(96);
-  const [brandColor, setBrandColor] = useState('#1476BC');
+  const [brandColor, setBrandColor] = useState("#1476BC");
   const [copiedId, setCopiedId] = useState(null);
   const [showCodeModal, setShowCodeModal] = useState(false);
   const [toast, setToast] = useState(null);
   const toastTimerRef = useRef(null);
 
   const visibleVariants =
-    category === 'All' ? VARIANTS : VARIANTS.filter((item) => item.category === category);
+    category === "All"
+      ? VARIANTS
+      : VARIANTS.filter((item) => item.category === category);
 
   const triggerToast = useCallback((message) => {
     setToast(message);
@@ -1813,37 +2121,50 @@ export default function App() {
   }, []);
 
   const handleCopySnippet = async (variantId) => {
-    const colorAttr = brandColor !== '#1476BC' ? ` color="${brandColor}"` : '';
+    const colorAttr = brandColor !== "#1476BC" ? ` color="${brandColor}"` : "";
     const snippet = `<BrandAvatar variant="${variantId}" size={${previewSize}}${colorAttr} />`;
     await copyText(snippet);
     setCopiedId(variantId);
     triggerToast(`Copied ${snippet}`);
-    setTimeout(() => setCopiedId((prev) => (prev === variantId ? null : prev)), 1600);
+    setTimeout(
+      () => setCopiedId((prev) => (prev === variantId ? null : prev)),
+      1600,
+    );
   };
 
   const handleCopyFullComponent = async () => {
     await copyText(STANDALONE_COMPONENT_CODE);
-    setCopiedId('__full__');
-    triggerToast('Copied production-ready BrandAvatar.jsx (16 variants)');
-    setTimeout(() => setCopiedId((prev) => (prev === '__full__' ? null : prev)), 2000);
+    setCopiedId("__full__");
+    triggerToast("Copied production-ready BrandAvatar.jsx (16 variants)");
+    setTimeout(
+      () => setCopiedId((prev) => (prev === "__full__" ? null : prev)),
+      2000,
+    );
   };
 
   return (
     <div
       className={`min-h-screen transition-colors duration-300 ${
-        dark ? 'bg-slate-950 text-slate-100' : 'bg-slate-50/90 text-slate-900'
+        dark ? "bg-slate-950 text-slate-100" : "bg-slate-50/90 text-slate-900"
       }`}
     >
       {/* Compact Top Toolbar */}
       <header
         className={`sticky top-0 z-30 border-b backdrop-blur-md transition-colors ${
-          dark ? 'bg-slate-950/85 border-slate-800/80' : 'bg-white/85 border-slate-200/80'
+          dark
+            ? "bg-slate-950/85 border-slate-800/80"
+            : "bg-white/85 border-slate-200/80"
         }`}
       >
         <div className="max-w-7xl mx-auto px-4 sm:px-6 py-3 flex flex-wrap items-center justify-between gap-3">
           {/* Title */}
           <div className="flex items-center gap-2.5 min-w-0">
-            <BrandAvatar variant="idle" size={32} color={brandColor} interactive={false} />
+            <BrandAvatar
+              variant="idle"
+              size={32}
+              color={brandColor}
+              interactive={false}
+            />
             <h1 className="text-sm sm:text-base font-semibold tracking-tight truncate">
               BrandAvatar Kit — 16 Variants
             </h1>
@@ -1854,7 +2175,9 @@ export default function App() {
             {/* Brand Color Quick-Picker */}
             <div
               className={`inline-flex items-center gap-1.5 px-2 py-1.5 rounded-lg border ${
-                dark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+                dark
+                  ? "bg-slate-900 border-slate-800"
+                  : "bg-white border-slate-200"
               }`}
               role="group"
               aria-label="Brand color presets"
@@ -1867,9 +2190,9 @@ export default function App() {
                   aria-label={`Select ${preset.name}`}
                   className={`w-4 h-4 rounded-full transition-transform cursor-pointer ${
                     brandColor === preset.hex
-                      ? 'scale-110 ring-2 ring-offset-2 ring-sky-400'
-                      : 'opacity-80 hover:opacity-100 hover:scale-105'
-                  } ${dark ? 'ring-offset-slate-900' : 'ring-offset-white'}`}
+                      ? "scale-110 ring-2 ring-offset-2 ring-sky-400"
+                      : "opacity-80 hover:opacity-100 hover:scale-105"
+                  } ${dark ? "ring-offset-slate-900" : "ring-offset-white"}`}
                   style={{ backgroundColor: preset.hex }}
                 />
               ))}
@@ -1878,7 +2201,9 @@ export default function App() {
             {/* Size Switcher */}
             <div
               className={`hidden sm:inline-flex items-center p-0.5 rounded-lg border text-xs font-medium ${
-                dark ? 'bg-slate-900 border-slate-800' : 'bg-slate-100/90 border-slate-200/80'
+                dark
+                  ? "bg-slate-900 border-slate-800"
+                  : "bg-slate-100/90 border-slate-200/80"
               }`}
               role="group"
               aria-label="Avatar size"
@@ -1890,11 +2215,11 @@ export default function App() {
                   className={`px-2 py-1 rounded-md transition-all cursor-pointer ${
                     previewSize === s
                       ? dark
-                        ? 'bg-slate-800 text-white shadow-sm'
-                        : 'bg-white text-slate-900 shadow-sm'
+                        ? "bg-slate-800 text-white shadow-sm"
+                        : "bg-white text-slate-900 shadow-sm"
                       : dark
-                      ? 'text-slate-400 hover:text-slate-200'
-                      : 'text-slate-500 hover:text-slate-800'
+                        ? "text-slate-400 hover:text-slate-200"
+                        : "text-slate-500 hover:text-slate-800"
                   }`}
                 >
                   {s}px
@@ -1908,11 +2233,15 @@ export default function App() {
               aria-label="Toggle Light/Dark theme"
               className={`p-2 rounded-lg border transition-colors cursor-pointer ${
                 dark
-                  ? 'bg-slate-900 border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800'
-                  : 'bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50'
+                  ? "bg-slate-900 border-slate-800 text-slate-300 hover:text-white hover:bg-slate-800"
+                  : "bg-white border-slate-200 text-slate-600 hover:text-slate-900 hover:bg-slate-50"
               }`}
             >
-              {dark ? <Sun className="w-4 h-4" /> : <Moon className="w-4 h-4" />}
+              {dark ? (
+                <Sun className="w-4 h-4" />
+              ) : (
+                <Moon className="w-4 h-4" />
+              )}
             </button>
 
             {/* View Code */}
@@ -1920,8 +2249,8 @@ export default function App() {
               onClick={() => setShowCodeModal(true)}
               className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border text-xs font-medium transition-colors cursor-pointer ${
                 dark
-                  ? 'bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800'
-                  : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50'
+                  ? "bg-slate-900 border-slate-800 text-slate-200 hover:bg-slate-800"
+                  : "bg-white border-slate-200 text-slate-700 hover:bg-slate-50"
               }`}
             >
               <Code2 className="w-3.5 h-3.5" />
@@ -1934,7 +2263,7 @@ export default function App() {
               className="inline-flex items-center gap-1.5 px-3.5 py-1.5 rounded-lg text-xs font-medium text-white shadow-sm transition-opacity hover:opacity-90 cursor-pointer"
               style={{ backgroundColor: brandColor }}
             >
-              {copiedId === '__full__' ? (
+              {copiedId === "__full__" ? (
                 <>
                   <Check className="w-3.5 h-3.5" />
                   <span>Copied!</span>
@@ -1954,9 +2283,16 @@ export default function App() {
       <main className="max-w-7xl mx-auto px-4 sm:px-6 py-7 sm:py-9">
         {/* Category Filter Pills & Hint */}
         <div className="flex flex-wrap items-center justify-between gap-3 mb-6">
-          <div className="flex flex-wrap items-center gap-1.5" role="tablist" aria-label="Variant categories">
+          <div
+            className="flex flex-wrap items-center gap-1.5"
+            role="tablist"
+            aria-label="Variant categories"
+          >
             {CATEGORIES.map((cat) => {
-              const count = cat === 'All' ? VARIANTS.length : VARIANTS.filter((v) => v.category === cat).length;
+              const count =
+                cat === "All"
+                  ? VARIANTS.length
+                  : VARIANTS.filter((v) => v.category === cat).length;
               const active = category === cat;
               return (
                 <button
@@ -1967,11 +2303,11 @@ export default function App() {
                   className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium transition-all cursor-pointer border ${
                     active
                       ? dark
-                        ? 'bg-slate-100 text-slate-950 border-slate-100'
-                        : 'bg-slate-900 text-white border-slate-900'
+                        ? "bg-slate-100 text-slate-950 border-slate-100"
+                        : "bg-slate-900 text-white border-slate-900"
                       : dark
-                      ? 'bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200'
-                      : 'bg-white text-slate-600 border-slate-200 hover:text-slate-900'
+                        ? "bg-slate-900/70 text-slate-400 border-slate-800 hover:text-slate-200"
+                        : "bg-white text-slate-600 border-slate-200 hover:text-slate-900"
                   }`}
                 >
                   <span>{cat}</span>
@@ -1979,11 +2315,11 @@ export default function App() {
                     className={`text-[10px] px-1.5 py-0.2 rounded-full ${
                       active
                         ? dark
-                          ? 'bg-slate-900/15 text-slate-800'
-                          : 'bg-white/20 text-white'
+                          ? "bg-slate-900/15 text-slate-800"
+                          : "bg-white/20 text-white"
                         : dark
-                        ? 'bg-slate-800 text-slate-400'
-                        : 'bg-slate-100 text-slate-500'
+                          ? "bg-slate-800 text-slate-400"
+                          : "bg-slate-100 text-slate-500"
                     }`}
                   >
                     {count}
@@ -1993,8 +2329,11 @@ export default function App() {
             })}
           </div>
 
-          <p className={`text-xs ${dark ? 'text-slate-400' : 'text-slate-500'}`}>
-            Move cursor to test 60fps eye tracking • Click any avatar for reaction
+          <p
+            className={`text-xs ${dark ? "text-slate-400" : "text-slate-500"}`}
+          >
+            Move cursor to test 60fps eye tracking • Click any avatar for
+            reaction
           </p>
         </div>
 
@@ -2007,8 +2346,8 @@ export default function App() {
                 key={item.id}
                 className={`group relative flex flex-col rounded-2xl border transition-all duration-200 ${
                   dark
-                    ? 'bg-slate-900/75 border-slate-800/90 hover:border-slate-700'
-                    : 'bg-white border-slate-200/80 hover:border-slate-300 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:shadow-sm'
+                    ? "bg-slate-900/75 border-slate-800/90 hover:border-slate-700"
+                    : "bg-white border-slate-200/80 hover:border-slate-300 shadow-[0_1px_2px_rgba(15,23,42,0.03)] hover:shadow-sm"
                 }`}
               >
                 {/* Hover Copy JSX Button */}
@@ -2018,15 +2357,19 @@ export default function App() {
                   className={`absolute top-3 right-3 z-10 inline-flex items-center gap-1 px-2 py-1 rounded-md text-[11px] font-mono transition-all cursor-pointer ${
                     isCopied
                       ? dark
-                        ? 'bg-emerald-500/15 text-emerald-400 opacity-100'
-                        : 'bg-emerald-50 text-emerald-700 opacity-100'
+                        ? "bg-emerald-500/15 text-emerald-400 opacity-100"
+                        : "bg-emerald-50 text-emerald-700 opacity-100"
                       : dark
-                      ? 'bg-slate-800/90 text-slate-300 hover:text-white opacity-80 sm:opacity-0 sm:group-hover:opacity-100'
-                      : 'bg-slate-100/90 text-slate-600 hover:text-slate-900 opacity-85 sm:opacity-0 sm:group-hover:opacity-100'
+                        ? "bg-slate-800/90 text-slate-300 hover:text-white opacity-80 sm:opacity-0 sm:group-hover:opacity-100"
+                        : "bg-slate-100/90 text-slate-600 hover:text-slate-900 opacity-85 sm:opacity-0 sm:group-hover:opacity-100"
                   }`}
                 >
-                  {isCopied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-                  <span>{isCopied ? 'Copied' : 'Copy JSX'}</span>
+                  {isCopied ? (
+                    <Check className="w-3 h-3" />
+                  ) : (
+                    <Copy className="w-3 h-3" />
+                  )}
+                  <span>{isCopied ? "Copied" : "Copy JSX"}</span>
                 </button>
 
                 {/* Live Interactive Avatar Stage (fixed height prevents CLS across size switches) */}
@@ -2043,17 +2386,21 @@ export default function App() {
                 {/* Minimal Card Footer */}
                 <div
                   className={`px-4 py-3 border-t flex items-center justify-between gap-2 ${
-                    dark ? 'border-slate-800/80' : 'border-slate-100'
+                    dark ? "border-slate-800/80" : "border-slate-100"
                   }`}
                 >
                   <code
                     className={`text-xs font-mono font-semibold px-2 py-0.5 rounded-md ${
-                      dark ? 'bg-slate-800 text-sky-400' : 'bg-slate-100 text-slate-800'
+                      dark
+                        ? "bg-slate-800 text-sky-400"
+                        : "bg-slate-100 text-slate-800"
                     }`}
                   >
                     {item.id}
                   </code>
-                  <span className={`text-[11px] truncate ${dark ? 'text-slate-400' : 'text-slate-500'}`}>
+                  <span
+                    className={`text-[11px] truncate ${dark ? "text-slate-400" : "text-slate-500"}`}
+                  >
                     {item.label}
                   </span>
                 </div>
@@ -2071,22 +2418,28 @@ export default function App() {
         >
           <div
             className={`w-full max-w-3xl max-h-[85vh] flex flex-col rounded-2xl border shadow-2xl overflow-hidden ${
-              dark ? 'bg-slate-900 border-slate-800' : 'bg-white border-slate-200'
+              dark
+                ? "bg-slate-900 border-slate-800"
+                : "bg-white border-slate-200"
             }`}
             onClick={(e) => e.stopPropagation()}
           >
             {/* Modal Header */}
             <div
               className={`flex items-center justify-between px-5 py-3.5 border-b ${
-                dark ? 'border-slate-800' : 'border-slate-100'
+                dark ? "border-slate-800" : "border-slate-100"
               }`}
             >
               <div className="flex items-center gap-2.5">
                 <Sparkles className="w-4 h-4" style={{ color: brandColor }} />
-                <span className="text-sm font-semibold font-mono">BrandAvatar.jsx</span>
+                <span className="text-sm font-semibold font-mono">
+                  BrandAvatar.jsx
+                </span>
                 <span
                   className={`text-[11px] px-2 py-0.5 rounded-full ${
-                    dark ? 'bg-slate-800 text-slate-400' : 'bg-slate-100 text-slate-500'
+                    dark
+                      ? "bg-slate-800 text-slate-400"
+                      : "bg-slate-100 text-slate-500"
                   }`}
                 >
                   16 variants • Zero dependencies
@@ -2099,16 +2452,22 @@ export default function App() {
                   className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-xs font-medium text-white transition-opacity hover:opacity-90 cursor-pointer"
                   style={{ backgroundColor: brandColor }}
                 >
-                  {copiedId === '__full__' ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
-                  <span>{copiedId === '__full__' ? 'Copied!' : 'Copy Code'}</span>
+                  {copiedId === "__full__" ? (
+                    <Check className="w-3.5 h-3.5" />
+                  ) : (
+                    <Copy className="w-3.5 h-3.5" />
+                  )}
+                  <span>
+                    {copiedId === "__full__" ? "Copied!" : "Copy Code"}
+                  </span>
                 </button>
                 <button
                   onClick={() => setShowCodeModal(false)}
                   aria-label="Close code modal"
                   className={`p-1.5 rounded-lg transition-colors cursor-pointer ${
                     dark
-                      ? 'text-slate-400 hover:bg-slate-800 hover:text-white'
-                      : 'text-slate-400 hover:bg-slate-100 hover:text-slate-800'
+                      ? "text-slate-400 hover:bg-slate-800 hover:text-white"
+                      : "text-slate-400 hover:bg-slate-100 hover:text-slate-800"
                   }`}
                 >
                   <X className="w-4 h-4" />
@@ -2119,7 +2478,9 @@ export default function App() {
             {/* Usage Example Bar */}
             <div
               className={`px-5 py-2.5 border-b text-xs font-mono ${
-                dark ? 'bg-slate-950/70 border-slate-800 text-sky-300' : 'bg-slate-50 border-slate-100 text-slate-600'
+                dark
+                  ? "bg-slate-950/70 border-slate-800 text-sky-300"
+                  : "bg-slate-50 border-slate-100 text-slate-600"
               }`}
             >
               {`<BrandAvatar variant="thinking" size={${previewSize}} color="${brandColor}" trackMouse interactive />`}
