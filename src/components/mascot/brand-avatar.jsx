@@ -1,6 +1,8 @@
 "use client";
 
 import { useCallback, useEffect, useId, useRef, useState } from "react";
+import "./brand-avatar-motion.css";
+
 import { clamp, mergeRig } from "./mascot-config";
 
 const engine = {
@@ -74,131 +76,6 @@ function subscribeEngine(callback) {
       }
     }
   };
-}
-
-const KEYFRAMES_ID = "living-mascot-keyframes-v1";
-const KEYFRAMES_CSS = `
-@keyframes mascotFloat {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-4.5%); }
-}
-@keyframes mascotSpeak {
-  0%, 100% { transform: translateY(0) scale(1); }
-  28% { transform: translateY(-3%) scale(0.985, 1.02); }
-  58% { transform: translateY(0) scale(1.015, 0.985); }
-  78% { transform: translateY(-2%) scale(0.995, 1.01); }
-}
-@keyframes mascotSleep {
-  0%, 100% { transform: scale(1) translateY(0); }
-  50% { transform: scale(1.025, 0.975) translateY(1.5%); }
-}
-@keyframes mascotListen {
-  0%, 100% { transform: rotate(-2deg) translateY(0); }
-  50% { transform: rotate(2.5deg) translateY(-3%); }
-}
-@keyframes mascotConfused {
-  0%, 100% { transform: rotate(-4deg) translateY(0); }
-  50% { transform: rotate(3deg) translateY(-2.5%); }
-}
-@keyframes mascotCelebrate {
-  0%, 100% { transform: translateY(0) scale(1); }
-  32% { transform: translateY(-7%) scale(0.96, 1.05); }
-  62% { transform: translateY(1%) scale(1.04, 0.96); }
-}
-@keyframes mascotShake {
-  0%, 84%, 100% { transform: translateX(0); }
-  87% { transform: translateX(-3%); }
-  90% { transform: translateX(3%); }
-  93% { transform: translateX(-2%); }
-  96% { transform: translateX(1.5%); }
-}
-@keyframes mascotBounce {
-  0% { transform: scale(1) translateY(0); }
-  26% { transform: scale(1.06, 0.94) translateY(1.5%); }
-  58% { transform: scale(0.96, 1.05) translateY(-7%); }
-  100% { transform: scale(1) translateY(0); }
-}
-@keyframes mascotHop {
-  0% { transform: scale(1) translateY(0); }
-  22% { transform: scale(1.08, 0.91) translateY(2%); }
-  52% { transform: scale(0.94, 1.08) translateY(-10%); }
-  78% { transform: scale(1.03, 0.97) translateY(1%); }
-  100% { transform: scale(1) translateY(0); }
-}
-@keyframes mascotWiggle {
-  0%, 100% { transform: rotate(0deg); }
-  22% { transform: rotate(-7deg); }
-  46% { transform: rotate(7deg); }
-  70% { transform: rotate(-4deg); }
-  88% { transform: rotate(3deg); }
-}
-@keyframes mascotWake {
-  0% { transform: scale(1); }
-  42% { transform: scale(1.05, 0.95); }
-  100% { transform: scale(1); }
-}
-@keyframes mascotSonar {
-  0% { transform: scale(0.72); opacity: 0.58; }
-  100% { transform: scale(1.34); opacity: 0; }
-}
-@keyframes mascotEq {
-  0%, 100% { transform: scaleY(0.35); }
-  50% { transform: scaleY(1); }
-}
-@keyframes mascotSparkle {
-  0%, 100% { transform: scale(0.68) rotate(0deg); opacity: 0.38; }
-  50% { transform: scale(1.16) rotate(18deg); opacity: 1; }
-}
-@keyframes mascotFloatZ {
-  0% { transform: translate(0, 5px) scale(0.75); opacity: 0; }
-  24% { opacity: 0.88; }
-  82% { opacity: 0.66; }
-  100% { transform: translate(11px, -19px) scale(1.1); opacity: 0; }
-}
-@keyframes mascotOrbit {
-  0% { transform: rotate(0deg); }
-  100% { transform: rotate(360deg); }
-}
-@keyframes mascotScan {
-  0%, 100% { transform: translateY(-11px); opacity: 0.22; }
-  50% { transform: translateY(11px); opacity: 0.95; }
-}
-@keyframes mascotHeart {
-  0% { transform: translateY(6px) scale(0.65); opacity: 0; }
-  25% { opacity: 0.95; }
-  85% { opacity: 0.72; }
-  100% { transform: translateY(-18px) scale(1.08); opacity: 0; }
-}
-@keyframes mascotConfetti {
-  0% { transform: translate(0, 0) scale(0.45) rotate(0deg); opacity: 0; }
-  18% { opacity: 1; }
-  86% { opacity: 0.9; }
-  100% { transform: translate(var(--dx, 10px), var(--dy, -18px)) scale(1) rotate(150deg); opacity: 0; }
-}
-@keyframes mascotQuestion {
-  0%, 100% { transform: translateY(0) rotate(-7deg); }
-  50% { transform: translateY(-5px) rotate(8deg); }
-}
-@keyframes mascotSuccessRing {
-  0% { transform: scale(0.76); opacity: 0.62; }
-  100% { transform: scale(1.28); opacity: 0; }
-}
-@keyframes mascotShimmer {
-  0% { background-position: -180% 0; }
-  100% { background-position: 180% 0; }
-}
-@media (prefers-reduced-motion: reduce) {
-  .mascot-motion-safe { animation: none !important; }
-}
-`;
-
-function injectKeyframesOnce() {
-  if (typeof document === "undefined") return;
-  if (document.getElementById(KEYFRAMES_ID)) return;
-  const style = document.createElement("style");
-  style.id = KEYFRAMES_ID;
-  style.textContent = KEYFRAMES_CSS;
-  document.head.appendChild(style);
 }
 
 function adjustHex(hex, percent) {
@@ -837,10 +714,6 @@ export function BrandAvatar({
   const trackingStrength = clamp(rig.physics.tracking ?? 1, 0, 2);
   const floatSpeed = clamp(rig.physics.floatSpeed ?? 1, 0.35, 2.5);
   const blinkRate = clamp(rig.physics.blinkRate ?? 1, 0.2, 3);
-
-  useEffect(() => {
-    injectKeyframesOnce();
-  }, []);
 
   useEffect(() => {
     const tick = (now) => {
