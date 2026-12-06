@@ -92,7 +92,7 @@ function roundSvg(value) {
   return Number(value.toFixed(2));
 }
 
-function animationForState(state) {
+export function animationForState(state) {
   const infinite = { timing: "ease-in-out", iteration: "infinite" };
   if (state === "speaking") return { ...infinite, name: "mascotSpeak", duration: 1.15 };
   if (state === "sleeping") return { ...infinite, name: "mascotSleep", duration: 4.2 };
@@ -155,6 +155,7 @@ function EyeLayer({
   return (
     <g transform={`translate(${point.x} ${point.y}) rotate(${tilt})`}>
       <g
+        data-mascot-blink={!symbolic ? "" : undefined}
         style={{
           transform: `scaleY(${blinkScale})`,
           transformBox: "fill-box",
@@ -679,6 +680,7 @@ function StateEffectsFront({ state, accent, audioLevel }) {
 
 export function BrandAvatar({
   src = "/brand/mascot-mark.svg",
+  artworkFilter,
   rig: rigInput,
   state = "idle",
   size = 96,
@@ -940,7 +942,12 @@ export function BrandAvatar({
             alt=""
             draggable="false"
             className="absolute inset-0 h-full w-full object-contain"
-            style={{ filter: state === "error" ? "saturate(0.88)" : undefined }}
+            style={{
+              filter:
+                state === "error"
+                  ? `${artworkFilter ? `${artworkFilter} ` : ""}saturate(0.88)`
+                  : artworkFilter,
+            }}
           />
 
           {maskedGlow && (
@@ -970,6 +977,7 @@ export function BrandAvatar({
           )}
 
           <svg
+            data-mascot-overlay=""
             viewBox="0 0 100 100"
             className="absolute inset-0 h-full w-full overflow-visible"
             aria-hidden="true"

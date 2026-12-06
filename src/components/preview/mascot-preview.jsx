@@ -1,16 +1,26 @@
 "use client";
 
 import {
+  Check,
   ClipboardPaste,
   Copy,
   Crosshair,
   RotateCcw,
   Upload,
 } from "lucide-react";
-import { useEffect, useMemo, useRef, useState } from "react";
-import { BrandAvatar } from "@/components/mascot/brand-avatar";
+import { useEffect, useId, useRef, useState } from "react";
+import {
+  animationForState,
+  BrandAvatar,
+} from "@/components/mascot/brand-avatar";
 import { clamp, MASCOT_STATES } from "@/components/mascot/mascot-config";
-import { analyzeImage, sanitizeSvg, tintSvg } from "@/lib/mascot-image";
+import { exportMascotSvg } from "@/lib/mascot-export";
+import {
+  analyzeImage,
+  mascotColorMatrix,
+  sanitizeSvg,
+  tintSvg,
+} from "@/lib/mascot-image";
 import styles from "./mascot-preview.module.css";
 
 const example = {
@@ -48,7 +58,7 @@ const arrowOffsets = {
   ArrowDown: [0, 1],
 };
 
-function EyePositioner({ src, eyes, onMove }) {
+function EyePositioner({ src, eyes, onMove, artworkFilter }) {
   const boardRef = useRef(null);
 
   function drag(side, event) {
@@ -63,7 +73,12 @@ function EyePositioner({ src, eyes, onMove }) {
   return (
     <div className={styles.eyeBoard} ref={boardRef}>
       {/* biome-ignore lint/performance/noImgElement: a local SVG preview can use a temporary object URL */}
-      <img src={src} alt="" draggable={false} />
+      <img
+        src={src}
+        alt=""
+        draggable={false}
+        style={{ filter: artworkFilter }}
+      />
       {["left", "right"].map((side) => {
         const { x, y } = eyes[side];
         return (
@@ -99,6 +114,85 @@ function EyePositioner({ src, eyes, onMove }) {
   );
 }
 
+const originalMatrix = mascotColorMatrix(null);
+
+function ArtworkTint({ id, color }) {
+  const matrixRef = useRef(null);
+  const values = useRef(originalMatrix);
+
+  useEffect(() => {
+    const matrix = matrixRef.current;
+    const target = mascotColorMatrix(color);
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      values.current = target;
+      matrix.setAttribute("values", target.join(" "));
+      return;
+    }
+
+    const from = values.current;
+    const started = performance.now();
+    let frame;
+    function blend(now) {
+      const progress = Math.min(1, (now - started) / 160);
+      const eased = 1 - (1 - progress) ** 3;
+      values.current = from.map(
+        (value, index) => value + (target[index] - value) * eased,
+      );
+      matrix.setAttribute("values", values.current.join(" "));
+      if (progress < 1) frame = requestAnimationFrame(blend);
+    }
+    frame = requestAnimationFrame(blend);
+    return () => cancelAnimationFrame(frame);
+  }, [color]);
+
+  return (
+    <svg aria-hidden="true" className={styles.filterDefs} width="0" height="0">
+      <defs>
+        <filter
+          id={id}
+          x="-5%"
+          y="-5%"
+          width="110%"
+          height="110%"
+          colorInterpolationFilters="sRGB"
+        >
+          <feColorMatrix ref={matrixRef} values={originalMatrix.join(" ")} />
+        </filter>
+      </defs>
+    </svg>
+  );
+}
+
+function CopyMarkupDialog({ markup, onClose }) {
+  const dialogRef = useRef(null);
+  const textRef = useRef(null);
+
+  useEffect(() => {
+    const dialog = dialogRef.current;
+    dialog.showModal();
+    textRef.current.select();
+  }, []);
+
+  return (
+    <dialog
+      ref={dialogRef}
+      aria-label="Copy SVG markup"
+      className={styles.copyDialog}
+      onClose={onClose}
+    >
+      <label>
+        Copy SVG markup
+        <textarea ref={textRef} rows={8} readOnly value={markup} />
+      </label>
+      <form method="dialog">
+        <button type="submit" className={styles.secondary}>
+          Close
+        </button>
+      </form>
+    </dialog>
+  );
+}
+
 export function MascotPreview() {
   const [asset, setAsset] = useState(example);
   const [eyes, setEyes] = useState(example.eyes);
@@ -110,7 +204,10 @@ export function MascotPreview() {
   const [copyNotice, setCopyNotice] = useState("");
   const [exampleSource, setExampleSource] = useState("");
   const [color, setColor] = useState(null);
-  const [tintedUrl, setTintedUrl] = useState("");
+  const [copiedState, setCopiedState] = useState(null);
+  const [manualCopy, setManualCopy] = useState("");
+  const filterId = useId();
+  const artworkFilter = `url(#${filterId})`;
   const inputRef = useRef(null);
   const uploadVersion = useRef(0);
   const dragDepth = useRef(0);
@@ -145,27 +242,12 @@ export function MascotPreview() {
   }, []);
 
   const source = asset.source ?? exampleSource;
-  const tintedSource = useMemo(
-    () => (color && source ? tintSvg(source, color) : ""),
-    [color, source],
-  );
-
-  useEffect(() => {
-    if (!tintedSource) return;
-    const url = URL.createObjectURL(
-      new Blob([tintedSource], { type: "image/svg+xml" }),
-    );
-    setTintedUrl(url);
-    return () => URL.revokeObjectURL(url);
-  }, [tintedSource]);
-
-  const previewSrc = (tintedSource && tintedUrl) || asset.src;
-
   async function importSvg(name, readSource) {
     const version = ++uploadVersion.current;
     setUploading(true);
     setError("");
     setCopyNotice("");
+    setCopiedState(null);
     let pendingUrl;
 
     try {
@@ -202,16 +284,36 @@ export function MascotPreview() {
     });
   }
 
-  async function copySvg() {
+  async function copySvg(animation, tile) {
     setError("");
     setCopyNotice("");
+    setCopiedState(null);
+
+    let markup;
     try {
-      await navigator.clipboard.writeText(tintedSource || source);
-      setCopyNotice("SVG copied");
-    } catch {
-      setError(
-        "Couldn’t copy the SVG. Check your browser’s clipboard permissions.",
+      const artwork = color ? tintSvg(source, color) : source;
+      markup = animation
+        ? exportMascotSvg({
+            source: artwork,
+            overlay: tile.querySelector("[data-mascot-overlay]"),
+            state: animation.id,
+            label: animation.label,
+            motion: animationForState(animation.id),
+          })
+        : artwork;
+    } catch (cause) {
+      setError(cause.message || "Couldn’t prepare the SVG.");
+      return;
+    }
+
+    try {
+      await navigator.clipboard.writeText(markup);
+      setCopyNotice(
+        animation ? `${animation.label} animation copied` : "SVG copied",
       );
+      setCopiedState(animation?.id ?? null);
+    } catch {
+      setManualCopy(markup);
     }
   }
 
@@ -225,6 +327,7 @@ export function MascotPreview() {
     setError("");
     setColor(null);
     setCopyNotice("");
+    setCopiedState(null);
   }
 
   function moveEye(side, x, y) {
@@ -238,6 +341,13 @@ export function MascotPreview() {
 
   return (
     <main className={styles.page}>
+      <ArtworkTint id={filterId} color={color} />
+      {manualCopy && (
+        <CopyMarkupDialog
+          markup={manualCopy}
+          onClose={() => setManualCopy("")}
+        />
+      )}
       <section
         aria-label="Mascot animation grid"
         className={styles.grid}
@@ -274,7 +384,12 @@ export function MascotPreview() {
 
           {positioning ? (
             <>
-              <EyePositioner src={previewSrc} eyes={eyes} onMove={moveEye} />
+              <EyePositioner
+                src={asset.src}
+                eyes={eyes}
+                onMove={moveEye}
+                artworkFilter={artworkFilter}
+              />
               <p className={styles.hint}>
                 Drag the eyes or move them with the arrow keys.
               </p>
@@ -282,7 +397,7 @@ export function MascotPreview() {
           ) : (
             !pasting && (
               <p className={styles.hint}>
-                Drop an SVG into the grid to preview every animation.
+                Drop an SVG into the grid, or copy an animation from any tile.
               </p>
             )
           )}
@@ -359,12 +474,12 @@ export function MascotPreview() {
                 <button
                   type="button"
                   className={styles.secondary}
-                  onClick={copySvg}
+                  onClick={() => void copySvg()}
                   disabled={!source || uploading}
                   title="Copy the artwork as SVG markup"
                 >
                   <Copy aria-hidden="true" />
-                  Copy SVG
+                  Copy artwork
                 </button>
               </div>
               <div className={styles.actions}>
@@ -376,6 +491,7 @@ export function MascotPreview() {
                     onChange={(event) => {
                       setColor(event.currentTarget.value);
                       setCopyNotice("");
+                      setCopiedState(null);
                     }}
                   />
                   Mascot color
@@ -395,6 +511,7 @@ export function MascotPreview() {
                     onClick={() => {
                       setColor(null);
                       setCopyNotice("");
+                      setCopiedState(null);
                     }}
                   >
                     Original color
@@ -424,9 +541,26 @@ export function MascotPreview() {
         {MASCOT_STATES.map(({ id, label }) => (
           <article key={id} data-state={id} className={styles.tile}>
             <h2>{label}</h2>
+            <button
+              type="button"
+              className={styles.copyAnimation}
+              disabled={!source || uploading}
+              aria-label={`Copy ${label} animated SVG`}
+              title={copiedState === id ? "Copied" : "Copy animated SVG"}
+              onClick={(event) =>
+                void copySvg({ id, label }, event.currentTarget.parentElement)
+              }
+            >
+              {copiedState === id ? (
+                <Check aria-hidden="true" />
+              ) : (
+                <Copy aria-hidden="true" />
+              )}
+            </button>
             <div className={styles.avatar}>
               <BrandAvatar
-                src={previewSrc}
+                src={asset.src}
+                artworkFilter={artworkFilter}
                 rig={rig}
                 state={id}
                 size="var(--avatar-size)"

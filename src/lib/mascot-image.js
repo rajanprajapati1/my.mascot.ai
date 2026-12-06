@@ -50,6 +50,29 @@ export function sanitizeSvg(source) {
       );
 }
 
+export function mascotColorMatrix(hex) {
+  if (!hex) return [1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0, 0, 0, 0, 0, 1, 0];
+
+  const channels = [1, 3, 5].map(
+    (offset) => Number.parseInt(hex.slice(offset, offset + 2), 16) / 255,
+  );
+  // Retain the artwork's luminance and original alpha while shifting its hue.
+  return [
+    ...channels.flatMap((channel) => [
+      0.09,
+      0.31,
+      0.04,
+      0,
+      0.95 * channel - 0.17,
+    ]),
+    0,
+    0,
+    0,
+    1,
+    0,
+  ];
+}
+
 export function tintSvg(source, hex) {
   const document = new DOMParser().parseFromString(source, "image/svg+xml");
   const svg = document.documentElement;
@@ -61,19 +84,8 @@ export function tintSvg(source, hex) {
   filter.id = id;
   filter.setAttribute("color-interpolation-filters", "sRGB");
 
-  const channels = (hex.match(/[0-9a-f]{2}/gi) ?? []).map(
-    (value) => Number.parseInt(value, 16) / 255,
-  );
   const matrix = document.createElementNS(namespace, "feColorMatrix");
-  matrix.setAttribute(
-    "values",
-    [
-      ...channels.map(
-        (channel) => `0.09 0.31 0.04 0 ${(0.95 * channel - 0.17).toFixed(4)}`,
-      ),
-      "0 0 0 1 0",
-    ].join(" "),
-  );
+  matrix.setAttribute("values", mascotColorMatrix(hex).join(" "));
   filter.append(matrix);
   const definitions = document.createElementNS(namespace, "defs");
   definitions.append(filter);

@@ -32,6 +32,11 @@
   gap: 0;
 }
 
+.filterDefs {
+  position: absolute;
+  pointer-events: none;
+}
+
 .workbench {
   position: relative;
   z-index: 1;
@@ -174,6 +179,43 @@
   font: 0.77rem / 1.4 monospace;
 }
 
+.copyDialog {
+  width: min(510px, calc(100% - 32px));
+  max-height: calc(100% - 32px);
+  margin: auto;
+  padding: 18px;
+  border: 1px solid #686865;
+  border-radius: 14px;
+  background: var(--charcoal);
+  color: #f7f6f4;
+}
+
+.copyDialog::backdrop {
+  background: #171716a9;
+}
+
+.copyDialog label {
+  display: grid;
+  gap: 8px;
+  font-size: 0.9rem;
+  font-weight: 700;
+}
+
+.copyDialog textarea {
+  width: 100%;
+  padding: 8px;
+  border: 1px solid #686865;
+  border-radius: 8px;
+  background: #2d2d2b;
+  font: 0.75rem / 1.4 monospace;
+}
+
+.copyDialog form {
+  display: flex;
+  justify-content: flex-end;
+  margin-top: 10px;
+}
+
 .upload svg,
 .secondary svg,
 .reset svg {
@@ -289,6 +331,46 @@
   pointer-events: none;
 }
 
+.copyAnimation {
+  position: absolute;
+  z-index: 2;
+  top: 8px;
+  right: 8px;
+  display: grid;
+  width: 35px;
+  height: 35px;
+  place-items: center;
+  border: 1px solid transparent;
+  border-radius: 8px;
+  color: #55534f;
+  cursor: pointer;
+  transition:
+    background-color 150ms,
+    color 150ms,
+    border-color 150ms;
+}
+
+.copyAnimation:hover {
+  border-color: var(--line);
+  background: #fff;
+  color: var(--ink);
+}
+
+.copyAnimation:focus-visible {
+  outline: 2px solid #22528a;
+  outline-offset: 1px;
+}
+
+.copyAnimation:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.copyAnimation svg {
+  width: 15px;
+  height: 15px;
+}
+
 .avatar {
   position: relative;
   margin-top: 13px;
@@ -392,6 +474,12 @@
 .workbench :is(button, input, textarea):focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 3px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .copyAnimation {
+    transition: none;
+  }
 }
 
 @media (max-width: 950px) {
