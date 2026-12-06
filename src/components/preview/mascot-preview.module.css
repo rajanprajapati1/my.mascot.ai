@@ -13,17 +13,83 @@
   --blue: #a6c9f2;
   --mascot-size: clamp(96px, min(10vw, 16vh), 138px);
   --display: "Bricolage Grotesque", "Helvetica Neue", Arial, sans-serif;
-  flex: 1;
+  display: flex;
+  height: 100dvh;
+  min-height: 560px;
+  flex: none;
+  flex-direction: column;
   color: var(--ink);
   background: var(--charcoal);
   font-family: "Helvetica Neue", Arial, sans-serif;
 }
 
+.credit {
+  position: relative;
+  display: flex;
+  min-height: 32px;
+  flex: none;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 4px 12px;
+  color: #e0ded9;
+  background: #191918;
+  font-size: 0.72rem;
+  line-height: 1.3;
+}
+
+.credit strong {
+  color: #fff;
+}
+
+.credit svg {
+  width: 12px;
+  height: 12px;
+  fill: currentColor;
+  color: #ff8b9d;
+  animation: credit-heartbeat 2.8s ease-in-out infinite;
+}
+
+.credit::after {
+  position: absolute;
+  inset: auto 0 0;
+  height: 1px;
+  background: linear-gradient(90deg, #383735 20%, #c67d8b 50%, #383735 80%);
+  background-size: 200% 100%;
+  animation: credit-strip 7s ease-in-out infinite alternate;
+  content: "";
+}
+
+@keyframes credit-heartbeat {
+  0%,
+  16%,
+  30%,
+  100% {
+    transform: scale(1);
+  }
+  8% {
+    transform: scale(1.23);
+  }
+  23% {
+    transform: scale(1.12);
+  }
+}
+
+@keyframes credit-strip {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 100% 0;
+  }
+}
+
 .grid {
   display: grid;
-  min-height: 100svh;
+  min-height: 0;
+  flex: 1;
   grid-template-columns: repeat(6, minmax(0, 1fr));
-  grid-template-rows: repeat(4, minmax(170px, 1fr));
+  grid-template-rows: repeat(4, minmax(130px, 1fr));
   grid-template-areas:
     "idle idle thinking speaking listening listening"
     "loading success workbench workbench error alert"
@@ -254,6 +320,11 @@
   text-decoration: underline;
 }
 
+.workbench[data-editing="true"] {
+  gap: 8px;
+  padding-block: 8px;
+}
+
 .workbench[data-editing="true"] .brand {
   font-size: 1.85rem;
 }
@@ -265,7 +336,7 @@
 .eyeBoard {
   position: relative;
   flex: none;
-  width: clamp(118px, 18vh, 180px);
+  width: clamp(90px, 14dvh, 140px);
   aspect-ratio: 1;
   outline: 1px dashed #a3a29d;
   border-radius: 9px;
@@ -477,54 +548,139 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
+  .credit svg,
+  .credit::after {
+    animation: none;
+  }
+
   .copyAnimation {
     transition: none;
   }
 }
 
 @media (max-width: 950px) {
+  .page {
+    --mascot-size: clamp(55px, min(13vw, 13dvh), 116px);
+  }
+
   .grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    grid-template-rows: none;
-    grid-auto-rows: minmax(162px, auto);
-    grid-template-areas:
-      "idle idle thinking speaking"
-      "loading workbench workbench listening"
-      "loading workbench workbench success"
-      "error alert sleeping searching"
-      "coding happy confused celebrating"
-      "love love cyber cyber";
-  }
-}
-
-@media (max-width: 600px) {
-  .page {
-    --mascot-size: clamp(94px, 26vw, 114px);
-  }
-
-  .grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+    grid-template-rows: auto repeat(4, minmax(74px, 1fr));
     grid-template-areas: none;
-    grid-auto-rows: minmax(144px, auto);
   }
-
   .grid .tile {
     grid-area: auto;
   }
 
   .workbench {
-    min-height: 248px;
+    gap: 8px;
     grid-area: auto;
     grid-column: 1 / -1;
+    padding: 13px 8px;
+  }
+
+  .brand {
+    gap: 6px;
+    font-size: 2.4rem;
   }
 
   .brand img {
-    width: 42px;
-    height: 42px;
+    width: 32px;
+    height: 32px;
+    padding: 3px;
+    border-radius: 9px;
+  }
+}
+
+@media (max-height: 760px) {
+  .workbench {
+    gap: 8px;
+    padding-block: 8px;
+  }
+
+  .brand {
+    gap: 6px;
+    font-size: clamp(2.1rem, 4vw, 3.5rem);
+  }
+
+  .brand img {
+    width: 36px;
+    height: 36px;
+    padding: 3px;
     border-radius: 12px;
   }
 
+  .eyeBoard {
+    width: clamp(82px, 15dvh, 112px);
+  }
+
+  .workbench :is(.upload, .secondary, .colorPicker) {
+    min-height: 35px;
+    padding: 5px 9px;
+  }
+}
+
+@media (max-width: 600px) {
+  .page {
+    --mascot-size: clamp(46px, min(15vw, 9dvh), 76px);
+  }
+
   .tile h2 {
-    font-size: 0.96rem;
+    top: 5px;
+    left: 6px;
+    font-size: clamp(0.65rem, 2.4vw, 0.83rem);
+  }
+
+  .copyAnimation {
+    inset: auto 2px 1px auto;
+    width: 24px;
+    height: 24px;
+  }
+
+  .copyAnimation svg {
+    width: 12px;
+    height: 12px;
+  }
+
+  .avatar {
+    margin-top: 9px;
+  }
+
+  .workbench :is(.upload, .secondary, .colorPicker) {
+    min-height: 35px;
+    gap: 4px;
+    padding: 5px 7px;
+    font-size: 0.72rem;
+  }
+
+  .workbench :is(.upload, .secondary) svg {
+    width: 13px;
+    height: 13px;
+  }
+}
+
+@media (max-width: 360px) {
+  .page {
+    --mascot-size: clamp(38px, min(13vw, 8dvh), 56px);
+  }
+
+  .grid {
+    grid-template-rows: auto repeat(4, minmax(65px, 1fr));
+  }
+
+  .workbench {
+    gap: 6px;
+  }
+
+  .eyeBoard {
+    width: 78px;
+  }
+
+  .actions {
+    gap: 5px;
+  }
+
+  .workbench :is(.upload, .secondary) svg {
+    display: none;
   }
 }

@@ -5,6 +5,7 @@ import {
   ClipboardPaste,
   Copy,
   Crosshair,
+  Heart,
   RotateCcw,
   Upload,
 } from "lucide-react";
@@ -341,6 +342,12 @@ export function MascotPreview() {
 
   return (
     <main className={styles.page}>
+      <div className={styles.credit}>
+        <span>
+          Made by <strong>Rajan</strong> with love
+        </span>
+        <Heart aria-hidden="true" />
+      </div>
       <ArtworkTint id={filterId} color={color} />
       {manualCopy && (
         <CopyMarkupDialog
