@@ -1,9 +1,10 @@
 import "./globals.css";
 
 export const metadata = {
-  title: "Mascot AI — Small mascots. Big personality.",
+  title: "Mascot AI — SVG Preview",
   description:
-    "Meet a collection of hand-drawn, animated characters that blink, bounce, and bring brands to life.",
+    "Turn an SVG into an animated mascot. Upload your artwork, place its eyes, and preview its animations.",
+  icons: { icon: "/brand/example-mascot.svg" },
 };
 
 export default function RootLayout({ children }) {

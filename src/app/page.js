@@ -1,5 +1,5 @@
-import { MascotLanding } from "@/components/landing/hero-mascot";
+import { MascotPreview } from "@/components/preview/mascot-preview";
 
 export default function Home() {
-  return <MascotLanding />;
+  return <MascotPreview />;
 }

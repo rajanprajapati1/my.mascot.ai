@@ -5,9 +5,7 @@ const nextConfig = {
     agentFeedback: true,
   },
   async redirects() {
-    return [
-      { source: "/customize", destination: "/#mascots", permanent: false },
-    ];
+    return [{ source: "/customize", destination: "/", permanent: false }];
   },
 };
 
