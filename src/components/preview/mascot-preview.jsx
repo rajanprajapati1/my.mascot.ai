@@ -1,6 +1,6 @@
 "use client";
 
-import { Crosshair, FileUp, RotateCcw, Upload } from "lucide-react";
+import { Crosshair, RotateCcw, Upload } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 import { BrandAvatar } from "@/components/mascot/brand-avatar";
 import { clamp, MASCOT_STATES } from "@/components/mascot/mascot-config";
@@ -95,7 +95,6 @@ function EyePositioner({ src, eyes, onMove }) {
 export function MascotPreview() {
   const [asset, setAsset] = useState(example);
   const [eyes, setEyes] = useState(example.eyes);
-  const [state, setState] = useState("idle");
   const [positioning, setPositioning] = useState(false);
   const [dragOver, setDragOver] = useState(false);
   const [uploading, setUploading] = useState(false);
@@ -153,7 +152,6 @@ export function MascotPreview() {
     uploadVersion.current += 1;
     setAsset(example);
     setEyes(example.eyes);
-    setState("idle");
     setPositioning(false);
     setUploading(false);
     setError("");
@@ -166,29 +164,57 @@ export function MascotPreview() {
     }));
   }
 
+  const rig = { accent: "#1476bc", eyes };
+
   return (
     <main className={styles.page}>
-      <h1 className={styles.brand}>
-        {/* biome-ignore lint/performance/noImgElement: the small SVG is served directly */}
-        <img src={example.src} width={38} height={38} alt="" />
-        <span>
-          mascot<span className={styles.brandSuffix}>.ai</span>
-        </span>
-      </h1>
-
-      <section className={styles.workbench} aria-label="SVG mascot preview">
-        <header className={styles.toolbar}>
-          <div className={styles.file}>
-            <span className={styles.fileIcon}>
-              <FileUp aria-hidden="true" />
+      <section
+        aria-label="Mascot animation grid"
+        className={styles.grid}
+        onDragEnter={(event) => {
+          if (!event.dataTransfer.types.includes("Files")) return;
+          event.preventDefault();
+          dragDepth.current += 1;
+          setDragOver(true);
+        }}
+        onDragOver={(event) => {
+          if (!event.dataTransfer.types.includes("Files")) return;
+          event.preventDefault();
+          event.dataTransfer.dropEffect = "copy";
+        }}
+        onDragLeave={() => {
+          dragDepth.current = Math.max(0, dragDepth.current - 1);
+          if (!dragDepth.current) setDragOver(false);
+        }}
+        onDrop={(event) => {
+          event.preventDefault();
+          dragDepth.current = 0;
+          setDragOver(false);
+          void upload(event.dataTransfer.files?.[0]);
+        }}
+      >
+        <header className={styles.workbench} data-editing={positioning}>
+          <h1 className={styles.brand}>
+            {/* biome-ignore lint/performance/noImgElement: the small SVG is served directly */}
+            <img src={example.src} width={46} height={46} alt="" />
+            <span>
+              mascot<span className={styles.brandSuffix}>.ai</span>
             </span>
-            <div className={styles.fileInfo}>
-              <h2>SVG preview</h2>
-              <p title={asset.name} aria-live="polite">
-                {asset.name}
+          </h1>
+
+          {positioning ? (
+            <>
+              <EyePositioner src={asset.src} eyes={eyes} onMove={moveEye} />
+              <p className={styles.hint}>
+                Drag the eyes or move them with the arrow keys.
               </p>
-            </div>
-          </div>
+            </>
+          ) : (
+            <p className={styles.hint}>
+              Drop an SVG into the grid to preview every animation.
+            </p>
+          )}
+
           <input
             ref={inputRef}
             type="file"
@@ -200,115 +226,63 @@ export function MascotPreview() {
               void upload(file);
             }}
           />
-          <button
-            type="button"
-            className={styles.upload}
-            onClick={() => inputRef.current?.click()}
-          >
-            <Upload aria-hidden="true" />
-            Upload SVG
-          </button>
-        </header>
-
-        <section
-          aria-label="Mascot canvas"
-          className={styles.stage}
-          data-dragging={dragOver}
-          onDragEnter={(event) => {
-            if (!event.dataTransfer.types.includes("Files")) return;
-            event.preventDefault();
-            dragDepth.current += 1;
-            setDragOver(true);
-          }}
-          onDragOver={(event) => {
-            if (!event.dataTransfer.types.includes("Files")) return;
-            event.preventDefault();
-            event.dataTransfer.dropEffect = "copy";
-          }}
-          onDragLeave={(event) => {
-            if (!event.dataTransfer.types.includes("Files")) return;
-            dragDepth.current = Math.max(0, dragDepth.current - 1);
-            if (!dragDepth.current) setDragOver(false);
-          }}
-          onDrop={(event) => {
-            event.preventDefault();
-            dragDepth.current = 0;
-            setDragOver(false);
-            void upload(event.dataTransfer.files?.[0]);
-          }}
-        >
-          {positioning ? (
-            <EyePositioner src={asset.src} eyes={eyes} onMove={moveEye} />
-          ) : (
-            <div className={styles.preview}>
-              <BrandAvatar
-                src={asset.src}
-                rig={{ accent: "#1476bc", eyes }}
-                state={state}
-                size="var(--preview-size)"
-                ariaLabel="Animated mascot"
-              />
-            </div>
-          )}
-          <p className={styles.hint}>
-            {positioning
-              ? "Drag the eyes or move them with the arrow keys."
-              : "Drop an SVG here"}
-          </p>
-          {dragOver && (
-            <div className={styles.dropOverlay}>Drop to preview your SVG</div>
-          )}
-        </section>
-
-        <div className={styles.controls}>
-          <label className={styles.animation}>
-            Animation
-            <select
-              value={state}
-              onChange={(event) => setState(event.target.value)}
-              disabled={positioning}
-            >
-              {MASCOT_STATES.map(({ id, label }) => (
-                <option value={id} key={id}>
-                  {label}
-                </option>
-              ))}
-            </select>
-          </label>
 
           <div className={styles.actions}>
-            {asset !== example && (
-              <button
-                type="button"
-                onClick={reset}
-                className={styles.secondary}
-              >
-                <RotateCcw aria-hidden="true" />
-                Reset SVG
-              </button>
-            )}
+            <button
+              type="button"
+              className={styles.upload}
+              onClick={() => inputRef.current?.click()}
+            >
+              <Upload aria-hidden="true" />
+              Upload SVG
+            </button>
             <button
               type="button"
               onClick={() => setPositioning((current) => !current)}
               className={styles.secondary}
-              data-editing={positioning}
             >
               <Crosshair aria-hidden="true" />
               {positioning ? "Done" : "Position eyes"}
             </button>
           </div>
-        </div>
-      </section>
 
-      <div className={styles.message}>
-        {error ? (
-          <p role="alert">{error}</p>
-        ) : (
-          <output>
-            {uploading ? "Opening SVG…" : "Your SVG stays in this browser."}
-          </output>
+          <div className={styles.file}>
+            {error ? (
+              <p role="alert">{error}</p>
+            ) : (
+              <output title={asset.name}>
+                {uploading ? "Opening SVG…" : asset.name}
+              </output>
+            )}
+            {asset !== example && (
+              <button type="button" onClick={reset} className={styles.reset}>
+                <RotateCcw aria-hidden="true" />
+                Reset SVG
+              </button>
+            )}
+          </div>
+        </header>
+
+        {MASCOT_STATES.map(({ id, label }) => (
+          <article key={id} data-state={id} className={styles.tile}>
+            <h2>{label}</h2>
+            <div className={styles.avatar}>
+              <BrandAvatar
+                src={asset.src}
+                rig={rig}
+                state={id}
+                size="var(--avatar-size)"
+                trackMouse={id === "idle"}
+                ariaLabel={`${label} mascot`}
+              />
+            </div>
+          </article>
+        ))}
+
+        {dragOver && (
+          <div className={styles.dropOverlay}>Drop to preview your SVG</div>
         )}
-      </div>
+      </section>
     </main>
   );
 }
