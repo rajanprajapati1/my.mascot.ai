@@ -26,7 +26,7 @@ export const EYE_STYLES = [
 
 export const DEFAULT_RIG = {
   version: 1,
-  accent: "#6d5df6",
+  accent: "#6750f5",
   eyes: {
     left: { x: 37, y: 43 },
     right: { x: 63, y: 43 },

@@ -9,9 +9,7 @@ import {
   Loader2,
   Moon,
   RefreshCcw,
-  Sparkles,
   Sun,
-  Upload,
   Wand2,
 } from "lucide-react";
 import Link from "next/link";
@@ -27,13 +25,6 @@ import {
 import { EyeRigBoard } from "@/components/studio/eye-rig-board";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
-import {
-  Card,
-  CardContent,
-  CardDescription,
-  CardHeader,
-  CardTitle,
-} from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Slider } from "@/components/ui/slider";
@@ -59,6 +50,60 @@ function cloneDefaultRig() {
   return JSON.parse(JSON.stringify(DEFAULT_RIG));
 }
 
+function StudioPanel({ title, description, action, children, className }) {
+  return (
+    <section
+      className={cn(
+        "rounded-[1.5rem] border border-[#17151f]/8 bg-white shadow-[0_14px_42px_rgba(54,43,92,0.06)]",
+        className,
+      )}
+    >
+      <div className="flex items-start justify-between gap-4 border-b border-[#17151f]/7 px-5 py-4">
+        <div>
+          <h2 className="text-sm font-extrabold tracking-[-0.01em] text-[#17151f]">
+            {title}
+          </h2>
+          {description && (
+            <p className="mt-1 text-xs font-medium leading-5 text-[#8b8496]">
+              {description}
+            </p>
+          )}
+        </div>
+        {action}
+      </div>
+      <div className="p-5">{children}</div>
+    </section>
+  );
+}
+
+function ControlSlider({
+  label,
+  value,
+  min,
+  max,
+  step,
+  onChange,
+  format = (next) => next,
+}) {
+  return (
+    <div className="space-y-3">
+      <div className="flex items-center justify-between gap-3">
+        <Label className="text-xs font-bold text-[#555061]">{label}</Label>
+        <span className="rounded-full bg-[#f2efeb] px-2 py-0.5 font-mono text-[11px] font-bold text-[#777183]">
+          {format(value)}
+        </span>
+      </div>
+      <Slider
+        value={[value]}
+        min={min}
+        max={max}
+        step={step}
+        onValueChange={([next]) => onChange(next)}
+      />
+    </div>
+  );
+}
+
 export function RiggingStudio() {
   const fileInputRef = useRef(null);
   const objectUrlRef = useRef(null);
@@ -76,8 +121,8 @@ export function RiggingStudio() {
   const [rig, setRig] = useState(cloneDefaultRig);
   const [selectedState, setSelectedState] = useState("idle");
   const [symmetryLock, setSymmetryLock] = useState(true);
-  const [previewDark, setPreviewDark] = useState(true);
-  const [previewSize, setPreviewSize] = useState(148);
+  const [previewDark, setPreviewDark] = useState(false);
+  const [previewSize, setPreviewSize] = useState(132);
   const [audioLevel, setAudioLevel] = useState(0.62);
   const [trackMouse, setTrackMouse] = useState(true);
   const [processing, setProcessing] = useState(false);
@@ -103,8 +148,6 @@ export function RiggingStudio() {
     if (objectUrlRef.current) URL.revokeObjectURL(objectUrlRef.current);
     objectUrlRef.current = url;
   };
-
-  const updateRig = (nextRig) => setRig(nextRig);
 
   const updateEyes = (patch) => {
     setRig((current) => ({
@@ -298,15 +341,15 @@ export function AiMascot({ state, audioLevel }) {
   };
 
   return (
-    <div className="dark min-h-screen bg-slate-950 text-slate-100">
-      <header className="sticky top-0 z-40 border-b border-slate-800 bg-slate-950/86 backdrop-blur-xl">
-        <div className="mx-auto flex h-16 max-w-[1680px] items-center justify-between px-4 sm:px-6 lg:px-8">
+    <div className="min-h-screen bg-[#f6f4f1] text-[#17151f]">
+      <header className="sticky top-0 z-40 border-b border-[#17151f]/8 bg-white/86 backdrop-blur-xl">
+        <div className="mx-auto flex h-16 max-w-[1500px] items-center justify-between px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <Button
               asChild
               variant="ghost"
               size="icon"
-              className="text-slate-300 hover:bg-slate-800 hover:text-white"
+              className="rounded-full text-[#777183] hover:bg-[#f0edff] hover:text-[#6750f5]"
             >
               <Link href="/" aria-label="Back to landing page">
                 <ArrowLeft />
@@ -314,32 +357,48 @@ export function AiMascot({ state, audioLevel }) {
             </Button>
             <div>
               <div className="flex items-center gap-2">
-                <h1 className="text-base font-semibold tracking-tight">
+                <h1 className="text-base font-extrabold tracking-[-0.02em]">
                   Mascot Studio
                 </h1>
                 <Badge
                   variant="outline"
-                  className="border-indigo-400/30 bg-indigo-400/10 text-indigo-200"
+                  className="rounded-full border-[#6750f5]/20 bg-[#f0edff] text-[#6750f5]"
                 >
                   beta
                 </Badge>
               </div>
-              <p className="text-xs text-slate-500">
-                Upload, rig, preview, export
+              <p className="text-xs font-semibold text-[#9a93a5]">
+                Upload → rig → preview → export
               </p>
             </div>
+          </div>
+
+          <div className="hidden items-center rounded-full border border-[#17151f]/8 bg-[#faf9f7] p-1 text-xs font-bold text-[#8b8496] lg:flex">
+            {["Asset", "Rig", "Preview", "Export"].map((step, index) => (
+              <span key={step} className="flex items-center">
+                <span
+                  className={cn(
+                    "rounded-full px-3 py-1.5",
+                    index === 1 && "bg-white text-[#6750f5] shadow-sm",
+                  )}
+                >
+                  {step}
+                </span>
+                {index < 3 && <span className="text-[#d2cadf]">→</span>}
+              </span>
+            ))}
           </div>
 
           <div className="flex items-center gap-2">
             <Button
               variant="outline"
-              className="hidden border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800 hover:text-white sm:inline-flex"
+              className="hidden rounded-full border-[#17151f]/10 bg-white font-bold text-[#555061] hover:bg-[#faf9f7] sm:inline-flex"
               onClick={resetAsset}
             >
               <RefreshCcw /> Reset
             </Button>
             <Button
-              className="bg-indigo-500 text-white hover:bg-indigo-400"
+              className="rounded-full bg-[#6750f5] font-bold text-white hover:bg-[#5843cf]"
               onClick={() => copyText("react", reactSnippet)}
             >
               {copied === "react" ? <Check /> : <Copy />}
@@ -349,513 +408,413 @@ export function AiMascot({ state, audioLevel }) {
         </div>
       </header>
 
-      <main className="mx-auto grid max-w-[1680px] gap-5 px-4 py-5 sm:px-6 lg:grid-cols-[360px_minmax(0,1fr)] lg:px-8 xl:grid-cols-[370px_minmax(0,1fr)_380px]">
-        <div className="space-y-5">
-          <Card className="border-slate-800 bg-slate-900/78 text-slate-100 shadow-none">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Upload className="size-4 text-indigo-300" /> Logo asset
-              </CardTitle>
-              <CardDescription className="text-slate-400">
-                Client-side prep only. Your logo never leaves this browser.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-4">
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp"
-                className="hidden"
-                onChange={(event) => processFile(event.target.files?.[0])}
-              />
-              <button
-                type="button"
-                onClick={() => fileInputRef.current?.click()}
-                onDrop={handleDrop}
-                onDragOver={(event) => event.preventDefault()}
-                className="flex w-full flex-col items-center justify-center rounded-2xl border border-dashed border-slate-700 bg-slate-950/60 px-4 py-7 text-center transition hover:border-indigo-400/60 hover:bg-indigo-400/5"
-              >
-                {processing ? (
-                  <Loader2 className="mb-3 size-8 animate-spin text-indigo-300" />
-                ) : (
-                  <FileImage className="mb-3 size-8 text-indigo-300" />
-                )}
-                <span className="text-sm font-medium text-slate-200">
-                  Drop your logo here or browse
-                </span>
-                <span className="mt-1 text-xs text-slate-500">
-                  SVG is sanitized • PNG/JPG/WebP analyzed locally
-                </span>
-              </button>
-
-              {error && (
-                <div className="rounded-xl border border-red-500/30 bg-red-500/10 px-3 py-2 text-sm text-red-200">
-                  {error}
-                </div>
+      <main className="mx-auto grid max-w-[1500px] grid-cols-12 gap-5 px-4 py-5 sm:px-6 lg:py-6">
+        <aside className="col-span-12 space-y-5 xl:col-span-3">
+          <StudioPanel
+            title="Logo asset"
+            description="Prepared locally in your browser."
+          >
+            <input
+              ref={fileInputRef}
+              type="file"
+              accept=".svg,.png,.jpg,.jpeg,.webp,image/svg+xml,image/png,image/jpeg,image/webp"
+              className="hidden"
+              onChange={(event) => processFile(event.target.files?.[0])}
+            />
+            <button
+              type="button"
+              onClick={() => fileInputRef.current?.click()}
+              onDrop={handleDrop}
+              onDragOver={(event) => event.preventDefault()}
+              className="group flex w-full flex-col items-center justify-center rounded-[1.25rem] border border-dashed border-[#6750f5]/25 bg-[#f8f6ff] px-4 py-6 text-center transition hover:border-[#6750f5]/50 hover:bg-[#f0edff]"
+            >
+              {processing ? (
+                <Loader2 className="mb-3 size-7 animate-spin text-[#6750f5]" />
+              ) : (
+                <FileImage className="mb-3 size-7 text-[#6750f5] transition group-hover:scale-110" />
               )}
+              <span className="text-sm font-extrabold">
+                Drop logo or browse
+              </span>
+              <span className="mt-1 text-xs font-medium text-[#8b8496]">
+                SVG, PNG, JPG, WebP
+              </span>
+            </button>
 
-              <div className="rounded-2xl border border-slate-800 bg-slate-950/60 p-3">
-                <div className="flex items-center gap-3">
-                  <div className="flex size-14 shrink-0 items-center justify-center rounded-xl bg-white/95 p-1.5">
-                    <img
-                      src={asset.src}
-                      alt="Uploaded logo preview"
-                      className="max-h-full max-w-full object-contain"
-                    />
-                  </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="truncate text-sm font-medium text-slate-200">
-                      {asset.name}
-                    </div>
-                    <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] text-slate-500">
-                      <span>{formatBytes(asset.size)}</span>
-                      {asset.width > 0 && (
-                        <span>
-                          • {asset.width}×{asset.height}
-                        </span>
-                      )}
-                      <span>• {asset.custom ? "custom" : "sample"}</span>
-                    </div>
-                  </div>
+            {error && (
+              <div className="mt-3 rounded-2xl border border-[#ef476f]/20 bg-[#fff0f3] px-3 py-2 text-sm font-semibold text-[#b4234d]">
+                {error}
+              </div>
+            )}
+
+            <div className="mt-4 flex items-center gap-3 rounded-[1.25rem] border border-[#17151f]/8 bg-[#faf9f7] p-3">
+              <div className="flex size-14 shrink-0 items-center justify-center rounded-2xl border border-[#17151f]/6 bg-white p-1.5 shadow-sm">
+                {/* biome-ignore lint/performance/noImgElement: uploaded object URLs cannot be optimized statically */}
+                <img
+                  src={asset.src}
+                  alt="Uploaded logo preview"
+                  className="max-h-full max-w-full object-contain"
+                />
+              </div>
+              <div className="min-w-0 flex-1">
+                <div className="truncate text-sm font-extrabold">
+                  {asset.name}
+                </div>
+                <div className="mt-1 flex flex-wrap gap-1.5 text-[11px] font-semibold text-[#8b8496]">
+                  <span>{formatBytes(asset.size)}</span>
+                  {asset.width > 0 && (
+                    <span>
+                      • {asset.width}×{asset.height}
+                    </span>
+                  )}
+                  <span>• {asset.custom ? "custom" : "sample"}</span>
                 </div>
               </div>
+            </div>
 
-              <div className="flex items-center justify-between gap-3 rounded-2xl border border-slate-800 bg-slate-950/50 p-3">
-                <div>
-                  <Label htmlFor="symmetry-lock" className="text-slate-200">
-                    Symmetry lock
-                  </Label>
-                  <p className="mt-1 text-xs text-slate-500">
-                    Mirror one eye while dragging.
-                  </p>
-                </div>
+            <Button
+              className="mt-4 w-full rounded-full bg-[#17151f] font-bold text-white hover:bg-[#332c42]"
+              onClick={autoPlaceEyes}
+              disabled={autoPlacing}
+            >
+              {autoPlacing ? <Loader2 className="animate-spin" /> : <Wand2 />}
+              Auto-place eyes
+            </Button>
+          </StudioPanel>
+
+          <StudioPanel
+            title="Eye rig"
+            description="Normalized positions from 0 to 100."
+          >
+            <div className="mb-5 grid grid-cols-2 gap-2">
+              {EYE_STYLES.map((style) => (
+                <button
+                  key={style.id}
+                  type="button"
+                  onClick={() => updateEyes({ style: style.id })}
+                  className={cn(
+                    "rounded-2xl border px-3 py-2.5 text-sm font-bold transition",
+                    rig.eyes.style === style.id
+                      ? "border-[#6750f5]/30 bg-[#f0edff] text-[#5843cf]"
+                      : "border-[#17151f]/8 bg-[#faf9f7] text-[#777183] hover:border-[#6750f5]/20 hover:text-[#17151f]",
+                  )}
+                >
+                  {style.label}
+                </button>
+              ))}
+            </div>
+
+            <div className="space-y-5">
+              <ControlSlider
+                label="Eye size"
+                value={rig.eyes.size}
+                min={5}
+                max={20}
+                step={0.5}
+                onChange={(value) => updateEyes({ size: value })}
+              />
+              <ControlSlider
+                label="Eye spacing"
+                value={rig.eyes.spacing}
+                min={12}
+                max={48}
+                step={0.5}
+                onChange={updateSpacing}
+              />
+              <ControlSlider
+                label="Eye tilt"
+                value={rig.eyes.tilt}
+                min={-18}
+                max={18}
+                step={1}
+                onChange={(value) => updateEyes({ tilt: value })}
+                format={(value) => `${value}°`}
+              />
+            </div>
+
+            <div className="mt-5 grid grid-cols-[52px_1fr] items-center gap-3">
+              <Label
+                htmlFor="accent-color"
+                className="text-xs font-bold text-[#555061]"
+              >
+                Accent
+              </Label>
+              <div className="flex gap-2">
+                <Input
+                  id="accent-color"
+                  type="color"
+                  value={rig.accent}
+                  onChange={(event) =>
+                    setRig((current) => ({
+                      ...current,
+                      accent: event.target.value,
+                    }))
+                  }
+                  className="h-10 w-14 cursor-pointer rounded-xl p-1"
+                />
+                <Input
+                  value={rig.accent}
+                  onChange={(event) =>
+                    setRig((current) => ({
+                      ...current,
+                      accent: event.target.value,
+                    }))
+                  }
+                  className="h-10 rounded-xl font-mono"
+                />
+              </div>
+            </div>
+          </StudioPanel>
+
+          <StudioPanel
+            title="Motion feel"
+            description="Subtle physics controls for the runtime."
+          >
+            <div className="space-y-5">
+              <ControlSlider
+                label="Float speed"
+                value={rig.physics.floatSpeed}
+                min={0.4}
+                max={2}
+                step={0.05}
+                onChange={(value) => updatePhysics({ floatSpeed: value })}
+                format={(value) => `${value}×`}
+              />
+              <ControlSlider
+                label="Blink rate"
+                value={rig.physics.blinkRate}
+                min={0.35}
+                max={2.4}
+                step={0.05}
+                onChange={(value) => updatePhysics({ blinkRate: value })}
+                format={(value) => `${value}×`}
+              />
+              <ControlSlider
+                label="Mouse tracking"
+                value={rig.physics.tracking}
+                min={0}
+                max={1.6}
+                step={0.05}
+                onChange={(value) => updatePhysics({ tracking: value })}
+                format={(value) => `${value}×`}
+              />
+            </div>
+          </StudioPanel>
+        </aside>
+
+        <section className="col-span-12 space-y-5 lg:col-span-7 xl:col-span-6">
+          <StudioPanel
+            title="Rigging canvas"
+            description="Drag the eye handles directly onto the logo."
+            action={
+              <div className="flex items-center gap-2 rounded-full border border-[#17151f]/8 bg-[#faf9f7] px-3 py-1.5">
+                <Label
+                  htmlFor="symmetry-lock"
+                  className="text-xs font-bold text-[#555061]"
+                >
+                  Mirror
+                </Label>
                 <Switch
                   id="symmetry-lock"
                   checked={symmetryLock}
                   onCheckedChange={setSymmetryLock}
                 />
               </div>
+            }
+            className="overflow-hidden"
+          >
+            <EyeRigBoard
+              src={asset.src}
+              rig={rig}
+              onRigChange={setRig}
+              symmetryLock={symmetryLock}
+              state={selectedState}
+            />
+          </StudioPanel>
 
-              <Button
-                className="w-full bg-cyan-500 text-slate-950 hover:bg-cyan-400"
-                onClick={autoPlaceEyes}
-                disabled={autoPlacing}
-              >
-                {autoPlacing ? <Loader2 className="animate-spin" /> : <Wand2 />}
-                Auto-place eyes
-              </Button>
-            </CardContent>
-          </Card>
-
-          <Card className="border-slate-800 bg-slate-900/78 text-slate-100 shadow-none">
-            <CardHeader>
-              <CardTitle className="text-base">Eye rig</CardTitle>
-              <CardDescription className="text-slate-400">
-                All positions are normalized from 0 to 100.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              <div>
-                <Label className="mb-3 text-slate-300">Eye pack</Label>
-                <div className="grid grid-cols-2 gap-2">
-                  {EYE_STYLES.map((style) => (
-                    <button
-                      key={style.id}
-                      type="button"
-                      onClick={() => updateEyes({ style: style.id })}
-                      className={cn(
-                        "rounded-xl border px-3 py-2 text-sm transition",
-                        rig.eyes.style === style.id
-                          ? "border-indigo-400 bg-indigo-400/12 text-white"
-                          : "border-slate-800 bg-slate-950/50 text-slate-400 hover:border-slate-600 hover:text-slate-200",
-                      )}
-                    >
-                      {style.label}
-                    </button>
-                  ))}
-                </div>
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <Label>Eye size</Label>
-                  <span className="font-mono text-xs text-slate-500">
-                    {rig.eyes.size}
-                  </span>
-                </div>
-                <Slider
-                  value={[rig.eyes.size]}
-                  min={5}
-                  max={20}
-                  step={0.5}
-                  onValueChange={([value]) => updateEyes({ size: value })}
+          <StudioPanel
+            title="Product preview"
+            description="Check the exact rig at practical interface sizes."
+            action={
+              <div className="flex items-center gap-2 rounded-full border border-[#17151f]/8 bg-[#faf9f7] px-3 py-1.5">
+                <Sun className="size-3.5 text-[#9a93a5]" />
+                <Switch
+                  checked={previewDark}
+                  onCheckedChange={setPreviewDark}
+                  aria-label="Toggle preview background"
                 />
+                <Moon className="size-3.5 text-[#555061]" />
               </div>
-
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <Label>Eye spacing</Label>
-                  <span className="font-mono text-xs text-slate-500">
-                    {rig.eyes.spacing}
-                  </span>
-                </div>
-                <Slider
-                  value={[rig.eyes.spacing]}
-                  min={12}
-                  max={48}
-                  step={0.5}
-                  onValueChange={([value]) => updateSpacing(value)}
+            }
+          >
+            <div
+              className={cn(
+                "grid gap-6 rounded-[1.4rem] border p-5 transition-colors md:grid-cols-[1fr_210px]",
+                previewDark
+                  ? "border-[#17151f] bg-[#17151f] text-white"
+                  : "border-[#17151f]/8 bg-[#faf9f7]",
+              )}
+            >
+              <div className="flex min-h-64 flex-col items-center justify-center gap-5">
+                <BrandAvatar
+                  src={asset.src}
+                  rig={rig}
+                  state={selectedState}
+                  size={previewSize}
+                  trackMouse={trackMouse}
+                  interactive
+                  audioLevel={audioLevel}
                 />
-              </div>
-
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <Label>Eye tilt</Label>
-                  <span className="font-mono text-xs text-slate-500">
-                    {rig.eyes.tilt}°
-                  </span>
-                </div>
-                <Slider
-                  value={[rig.eyes.tilt]}
-                  min={-18}
-                  max={18}
-                  step={1}
-                  onValueChange={([value]) => updateEyes({ tilt: value })}
-                />
-              </div>
-
-              <div className="grid grid-cols-[52px_1fr] items-center gap-3">
-                <Label htmlFor="accent-color">Accent</Label>
-                <div className="flex gap-2">
-                  <Input
-                    id="accent-color"
-                    type="color"
-                    value={rig.accent}
-                    onChange={(event) =>
-                      setRig((current) => ({
-                        ...current,
-                        accent: event.target.value,
-                      }))
-                    }
-                    className="h-9 w-14 cursor-pointer p-1"
-                  />
-                  <Input
-                    value={rig.accent}
-                    onChange={(event) =>
-                      setRig((current) => ({
-                        ...current,
-                        accent: event.target.value,
-                      }))
-                    }
-                    className="font-mono"
-                  />
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-slate-800 bg-slate-900/78 text-slate-100 shadow-none">
-            <CardHeader>
-              <CardTitle className="text-base">Motion physics</CardTitle>
-              <CardDescription className="text-slate-400">
-                Tune the feel without editing keyframes.
-              </CardDescription>
-            </CardHeader>
-            <CardContent className="space-y-5">
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <Label>Float speed</Label>
-                  <span className="font-mono text-xs text-slate-500">
-                    {rig.physics.floatSpeed}×
-                  </span>
-                </div>
-                <Slider
-                  value={[rig.physics.floatSpeed]}
-                  min={0.4}
-                  max={2}
-                  step={0.05}
-                  onValueChange={([value]) =>
-                    updatePhysics({ floatSpeed: value })
-                  }
-                />
-              </div>
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <Label>Blink rate</Label>
-                  <span className="font-mono text-xs text-slate-500">
-                    {rig.physics.blinkRate}×
-                  </span>
-                </div>
-                <Slider
-                  value={[rig.physics.blinkRate]}
-                  min={0.35}
-                  max={2.4}
-                  step={0.05}
-                  onValueChange={([value]) =>
-                    updatePhysics({ blinkRate: value })
-                  }
-                />
-              </div>
-              <div className="space-y-3">
-                <div className="flex items-center justify-between">
-                  <Label>Mouse tracking</Label>
-                  <span className="font-mono text-xs text-slate-500">
-                    {rig.physics.tracking}×
-                  </span>
-                </div>
-                <Slider
-                  value={[rig.physics.tracking]}
-                  min={0}
-                  max={1.6}
-                  step={0.05}
-                  onValueChange={([value]) =>
-                    updatePhysics({ tracking: value })
-                  }
-                />
-              </div>
-            </CardContent>
-          </Card>
-        </div>
-
-        <div className="space-y-5">
-          <Card className="border-slate-800 bg-slate-900/78 text-slate-100 shadow-none">
-            <CardHeader className="pb-0">
-              <div className="flex flex-col gap-2 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <CardTitle className="text-base">
-                    Visual rigging canvas
-                  </CardTitle>
-                  <CardDescription className="text-slate-400">
-                    Drag the L/R handles. Positions scale perfectly at every
-                    rendered size.
-                  </CardDescription>
-                </div>
-                <Badge
-                  variant="outline"
-                  className="w-fit border-cyan-400/30 bg-cyan-400/10 text-cyan-200"
+                <div
+                  className={cn(
+                    "rounded-full px-3 py-1 font-mono text-xs font-bold",
+                    previewDark
+                      ? "bg-white/8 text-white/58"
+                      : "bg-white text-[#8b8496] shadow-sm",
+                  )}
                 >
-                  {selectedState}
-                </Badge>
-              </div>
-            </CardHeader>
-            <CardContent className="pt-2">
-              <EyeRigBoard
-                src={asset.src}
-                rig={rig}
-                onRigChange={updateRig}
-                symmetryLock={symmetryLock}
-                state={selectedState}
-              />
-            </CardContent>
-          </Card>
-
-          <Card className="overflow-hidden border-slate-800 bg-slate-900/78 text-slate-100 shadow-none">
-            <CardHeader>
-              <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-                <div>
-                  <CardTitle className="text-base">
-                    Product-size preview
-                  </CardTitle>
-                  <CardDescription className="text-slate-400">
-                    Verify the same rig at chat-avatar scale.
-                  </CardDescription>
+                  size={previewSize} · state={selectedState}
                 </div>
-                <div className="flex items-center gap-2">
-                  <Sun className="size-4 text-slate-500" />
+              </div>
+
+              <div className="space-y-5 self-center">
+                <ControlSlider
+                  label="Preview size"
+                  value={previewSize}
+                  min={48}
+                  max={220}
+                  step={2}
+                  onChange={setPreviewSize}
+                  format={(value) => `${value}px`}
+                />
+                <ControlSlider
+                  label="Audio level"
+                  value={audioLevel}
+                  min={0}
+                  max={1}
+                  step={0.01}
+                  onChange={setAudioLevel}
+                  format={(value) => `${Math.round(value * 100)}%`}
+                />
+                <div
+                  className={cn(
+                    "flex items-center justify-between gap-3 rounded-2xl border p-3",
+                    previewDark
+                      ? "border-white/10 bg-white/5"
+                      : "border-[#17151f]/8 bg-white",
+                  )}
+                >
+                  <Label
+                    htmlFor="track-preview"
+                    className={cn(
+                      "text-xs font-bold",
+                      previewDark ? "text-white/75" : "text-[#555061]",
+                    )}
+                  >
+                    Track cursor
+                  </Label>
                   <Switch
-                    checked={previewDark}
-                    onCheckedChange={setPreviewDark}
-                    aria-label="Toggle preview background"
+                    id="track-preview"
+                    checked={trackMouse}
+                    onCheckedChange={setTrackMouse}
                   />
-                  <Moon className="size-4 text-slate-400" />
                 </div>
               </div>
-            </CardHeader>
-            <CardContent>
-              <div
-                className={cn(
-                  "grid gap-5 rounded-3xl border p-5 transition-colors md:grid-cols-[1fr_210px]",
-                  previewDark
-                    ? "border-slate-800 bg-slate-950"
-                    : "border-slate-200 bg-slate-100 text-slate-900",
-                )}
-              >
-                <div className="flex min-h-72 flex-col items-center justify-center gap-6">
-                  <BrandAvatar
-                    src={asset.src}
-                    rig={rig}
-                    state={selectedState}
-                    size={previewSize}
-                    trackMouse={trackMouse}
-                    interactive
-                    audioLevel={audioLevel}
-                  />
-                  <div
-                    className={cn(
-                      "rounded-full px-3 py-1 font-mono text-xs",
-                      previewDark
-                        ? "bg-slate-900 text-slate-400"
-                        : "bg-white text-slate-500",
-                    )}
-                  >
-                    size={previewSize} state={selectedState}
-                  </div>
-                </div>
+            </div>
+          </StudioPanel>
+        </section>
 
-                <div className="space-y-5 self-center">
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <Label className={previewDark ? "" : "text-slate-700"}>
-                        Preview size
-                      </Label>
-                      <span className="font-mono text-xs text-slate-500">
-                        {previewSize}px
-                      </span>
-                    </div>
-                    <Slider
-                      value={[previewSize]}
-                      min={48}
-                      max={220}
-                      step={2}
-                      onValueChange={([value]) => setPreviewSize(value)}
-                    />
-                  </div>
-                  <div className="space-y-3">
-                    <div className="flex items-center justify-between">
-                      <Label className={previewDark ? "" : "text-slate-700"}>
-                        Audio level
-                      </Label>
-                      <span className="font-mono text-xs text-slate-500">
-                        {Math.round(audioLevel * 100)}%
-                      </span>
-                    </div>
-                    <Slider
-                      value={[audioLevel]}
-                      min={0}
-                      max={1}
-                      step={0.01}
-                      onValueChange={([value]) => setAudioLevel(value)}
-                    />
-                  </div>
-                  <div className="flex items-center justify-between gap-3 rounded-xl border border-slate-700/60 p-3">
-                    <Label
-                      htmlFor="track-preview"
-                      className={previewDark ? "" : "text-slate-700"}
-                    >
-                      Track cursor
-                    </Label>
-                    <Switch
-                      id="track-preview"
-                      checked={trackMouse}
-                      onCheckedChange={setTrackMouse}
-                    />
-                  </div>
-                </div>
-              </div>
-            </CardContent>
-          </Card>
-        </div>
+        <aside className="col-span-12 space-y-5 lg:col-span-5 xl:col-span-3">
+          <StudioPanel
+            title="AI states"
+            description="Preview each product moment."
+          >
+            <div className="grid grid-cols-2 gap-2">
+              {MASCOT_STATES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  onClick={() => setSelectedState(item.id)}
+                  className={cn(
+                    "rounded-2xl border px-3 py-2.5 text-left transition",
+                    selectedState === item.id
+                      ? "border-[#6750f5]/30 bg-[#f0edff] text-[#5843cf]"
+                      : "border-[#17151f]/8 bg-[#faf9f7] text-[#777183] hover:border-[#6750f5]/20 hover:text-[#17151f]",
+                  )}
+                >
+                  <span className="block text-sm font-extrabold">
+                    {item.label}
+                  </span>
+                  <span className="mt-0.5 block font-mono text-[10px] font-semibold opacity-70">
+                    {item.id}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </StudioPanel>
 
-        <div className="space-y-5 lg:col-span-2 xl:col-span-1">
-          <Card className="border-slate-800 bg-slate-900/78 text-slate-100 shadow-none">
-            <CardHeader>
-              <CardTitle className="flex items-center gap-2 text-base">
-                <Sparkles className="size-4 text-fuchsia-300" /> AI states
-              </CardTitle>
-              <CardDescription className="text-slate-400">
-                Test every product moment against the current rig.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-2 gap-2 sm:grid-cols-4 xl:grid-cols-2">
-                {MASCOT_STATES.map((item) => (
-                  <button
-                    key={item.id}
-                    type="button"
-                    onClick={() => setSelectedState(item.id)}
-                    className={cn(
-                      "rounded-xl border px-3 py-2 text-left transition",
-                      selectedState === item.id
-                        ? "border-indigo-400 bg-indigo-400/12 text-white"
-                        : "border-slate-800 bg-slate-950/50 text-slate-400 hover:border-slate-600 hover:text-slate-200",
-                    )}
-                  >
-                    <span className="block text-sm font-medium">
-                      {item.label}
-                    </span>
-                    <span className="mt-0.5 block font-mono text-[10px] text-slate-500">
-                      {item.id}
-                    </span>
-                  </button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className="border-slate-800 bg-slate-900/78 text-slate-100 shadow-none">
-            <CardHeader>
-              <CardTitle className="text-base">Export</CardTitle>
-              <CardDescription className="text-slate-400">
-                Copy the rig into your app, or save it as JSON for a team
-                preset.
-              </CardDescription>
-            </CardHeader>
-            <CardContent>
-              <Tabs defaultValue="react" className="w-full">
-                <TabsList className="grid w-full grid-cols-2 bg-slate-950">
-                  <TabsTrigger value="react">React</TabsTrigger>
-                  <TabsTrigger value="json">JSON</TabsTrigger>
-                </TabsList>
-                <TabsContent value="react" className="space-y-3 pt-3">
-                  <Textarea
-                    readOnly
-                    value={reactSnippet}
-                    className="min-h-72 resize-none border-slate-800 bg-slate-950 font-mono text-xs leading-5 text-slate-300"
-                  />
+          <StudioPanel
+            title="Export rig"
+            description="Copy into your app or save as a preset."
+          >
+            <Tabs defaultValue="react" className="w-full">
+              <TabsList className="grid h-10 w-full grid-cols-2 rounded-full bg-[#f2efeb] p-1">
+                <TabsTrigger value="react" className="rounded-full font-bold">
+                  React
+                </TabsTrigger>
+                <TabsTrigger value="json" className="rounded-full font-bold">
+                  JSON
+                </TabsTrigger>
+              </TabsList>
+              <TabsContent value="react" className="space-y-3 pt-4">
+                <Textarea
+                  readOnly
+                  value={reactSnippet}
+                  className="min-h-64 resize-none rounded-2xl border-[#17151f]/8 bg-[#17151f] font-mono text-xs leading-5 text-[#d8d0ff]"
+                />
+                <Button
+                  className="w-full rounded-full bg-[#6750f5] font-bold text-white hover:bg-[#5843cf]"
+                  onClick={() => copyText("react", reactSnippet)}
+                >
+                  {copied === "react" ? <Check /> : <Copy />} Copy React snippet
+                </Button>
+              </TabsContent>
+              <TabsContent value="json" className="space-y-3 pt-4">
+                <Textarea
+                  readOnly
+                  value={configJson}
+                  className="min-h-64 resize-none rounded-2xl border-[#17151f]/8 bg-[#17151f] font-mono text-xs leading-5 text-[#d8d0ff]"
+                />
+                <div className="grid grid-cols-2 gap-2">
                   <Button
-                    className="w-full bg-indigo-500 text-white hover:bg-indigo-400"
-                    onClick={() => copyText("react", reactSnippet)}
+                    className="rounded-full bg-[#6750f5] font-bold text-white hover:bg-[#5843cf]"
+                    onClick={() => copyText("json", configJson)}
                   >
-                    {copied === "react" ? <Check /> : <Copy />} Copy React
-                    snippet
+                    {copied === "json" ? <Check /> : <Copy />} Copy
                   </Button>
-                </TabsContent>
-                <TabsContent value="json" className="space-y-3 pt-3">
-                  <Textarea
-                    readOnly
-                    value={configJson}
-                    className="min-h-72 resize-none border-slate-800 bg-slate-950 font-mono text-xs leading-5 text-slate-300"
-                  />
-                  <div className="grid grid-cols-2 gap-2">
-                    <Button
-                      className="bg-indigo-500 text-white hover:bg-indigo-400"
-                      onClick={() => copyText("json", configJson)}
-                    >
-                      {copied === "json" ? <Check /> : <Copy />} Copy
-                    </Button>
-                    <Button
-                      variant="outline"
-                      className="border-slate-700 bg-slate-900 text-slate-200 hover:bg-slate-800 hover:text-white"
-                      onClick={downloadConfig}
-                    >
-                      <Download /> JSON
-                    </Button>
-                  </div>
-                </TabsContent>
-              </Tabs>
-              <p className="mt-4 rounded-xl border border-slate-800 bg-slate-950/60 p-3 text-xs leading-5 text-slate-500">
-                Replace <code className="text-cyan-300">/logo.svg</code> with
-                your production asset path. The exported rig is normalized, so
-                it works at 32px, 48px, and hero sizes without re-rigging.
-              </p>
-            </CardContent>
-          </Card>
-        </div>
+                  <Button
+                    variant="outline"
+                    className="rounded-full border-[#17151f]/10 bg-white font-bold"
+                    onClick={downloadConfig}
+                  >
+                    <Download /> JSON
+                  </Button>
+                </div>
+              </TabsContent>
+            </Tabs>
+            <p className="mt-4 rounded-2xl bg-[#f8f6ff] p-3 text-xs font-medium leading-5 text-[#777183]">
+              Replace{" "}
+              <code className="font-bold text-[#6750f5]">/logo.svg</code> with
+              your production asset path. The normalized rig scales without
+              re-rigging.
+            </p>
+          </StudioPanel>
+        </aside>
       </main>
 
       {toast && (
-        <div className="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-slate-700 bg-slate-900 px-4 py-2 text-sm text-white shadow-2xl">
-          <Check className="size-4 text-emerald-400" />
+        <div className="fixed bottom-5 left-1/2 z-50 flex -translate-x-1/2 items-center gap-2 rounded-full border border-[#17151f]/8 bg-white px-4 py-2 text-sm font-bold text-[#17151f] shadow-[0_18px_50px_rgba(54,43,92,0.18)]">
+          <Check className="size-4 text-[#169b72]" />
           {toast}
         </div>
       )}

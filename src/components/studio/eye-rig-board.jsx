@@ -5,7 +5,6 @@ import { useEffect, useRef, useState } from "react";
 
 import { BrandAvatar } from "@/components/mascot/brand-avatar";
 import { clamp } from "@/components/mascot/mascot-config";
-import { cn } from "@/lib/utils";
 
 function RigHandle({
   side,
@@ -19,11 +18,13 @@ function RigHandle({
     <button
       type="button"
       aria-label={`Drag ${side} eye`}
-      className="absolute z-20 flex size-9 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full border-2 border-white text-[10px] font-bold text-white shadow-lg shadow-slate-950/30 outline-none ring-4 ring-slate-950/10 transition active:cursor-grabbing"
+      className="absolute z-20 flex size-7 -translate-x-1/2 -translate-y-1/2 cursor-grab items-center justify-center rounded-full border-2 text-[9px] font-black shadow-[0_8px_22px_rgba(54,43,92,0.2)] outline-none ring-4 ring-white/45 backdrop-blur transition hover:scale-110 active:cursor-grabbing active:scale-95"
       style={{
         left: `${point.x}%`,
         top: `${point.y}%`,
-        backgroundColor: accent,
+        backgroundColor: "rgba(255,255,255,0.88)",
+        borderColor: accent,
+        color: accent,
         touchAction: "none",
       }}
       onPointerDown={(event) => onPointerDown(side, event)}
@@ -32,7 +33,7 @@ function RigHandle({
       onPointerCancel={onPointerUp}
     >
       {side === "left" ? "L" : "R"}
-      <Move className="absolute -bottom-1 -right-1 size-3 rounded-full bg-white p-0.5 text-slate-900" />
+      <Move className="absolute -bottom-1 -right-1 size-3.5 rounded-full bg-white p-0.5 text-[#17151f] shadow-sm" />
     </button>
   );
 }
@@ -40,7 +41,7 @@ function RigHandle({
 export function EyeRigBoard({ src, rig, onRigChange, symmetryLock, state }) {
   const boardRef = useRef(null);
   const dragSideRef = useRef(null);
-  const [boardSize, setBoardSize] = useState(360);
+  const [boardSize, setBoardSize] = useState(420);
 
   useEffect(() => {
     const element = boardRef.current;
@@ -48,7 +49,7 @@ export function EyeRigBoard({ src, rig, onRigChange, symmetryLock, state }) {
 
     const updateSize = () =>
       setBoardSize(
-        Math.max(240, Math.round(element.getBoundingClientRect().width)),
+        Math.max(260, Math.round(element.getBoundingClientRect().width)),
       );
     updateSize();
 
@@ -108,16 +109,16 @@ export function EyeRigBoard({ src, rig, onRigChange, symmetryLock, state }) {
   };
 
   return (
-    <div className="space-y-3">
+    <div className="space-y-4">
       <div
         ref={boardRef}
-        className={cn(
-          "relative mx-auto aspect-square w-full max-w-[430px] overflow-visible rounded-[1.7rem] border border-slate-700/80",
-          "bg-[radial-gradient(circle_at_center,rgba(99,102,241,0.13),transparent_48%),linear-gradient(rgba(148,163,184,0.09)_1px,transparent_1px),linear-gradient(90deg,rgba(148,163,184,0.09)_1px,transparent_1px)] bg-[size:auto,10%_10%,10%_10%]",
-        )}
+        className="grid-paper relative mx-auto aspect-square w-full max-w-[560px] overflow-visible rounded-[1.8rem] border border-[#17151f]/8 bg-[#f8f6ff] shadow-inner"
       >
-        <div className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-cyan-300/20" />
-        <div className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-cyan-300/20" />
+        <div className="absolute inset-0 rounded-[1.8rem] bg-[radial-gradient(circle_at_center,rgba(255,255,255,0.78),transparent_58%)]" />
+        <div className="pointer-events-none absolute inset-x-0 top-1/2 h-px bg-[#6750f5]/12" />
+        <div className="pointer-events-none absolute inset-y-0 left-1/2 w-px bg-[#6750f5]/12" />
+        <div className="pointer-events-none absolute inset-[8%] rounded-[1.4rem] border border-dashed border-[#6750f5]/12" />
+
         <div className="absolute inset-0">
           <BrandAvatar
             src={src}
@@ -148,14 +149,14 @@ export function EyeRigBoard({ src, rig, onRigChange, symmetryLock, state }) {
         />
       </div>
 
-      <div className="flex flex-wrap items-center justify-center gap-2 text-xs text-slate-400">
-        <span className="rounded-full bg-slate-800 px-2.5 py-1 font-mono">
+      <div className="flex flex-wrap items-center justify-center gap-2 text-xs font-bold text-[#777183]">
+        <span className="rounded-full border border-[#17151f]/8 bg-white px-3 py-1.5 font-mono shadow-sm">
           L {rig.eyes.left.x}, {rig.eyes.left.y}
         </span>
-        <span className="rounded-full bg-slate-800 px-2.5 py-1 font-mono">
+        <span className="rounded-full border border-[#17151f]/8 bg-white px-3 py-1.5 font-mono shadow-sm">
           R {rig.eyes.right.x}, {rig.eyes.right.y}
         </span>
-        <span className="rounded-full bg-slate-800 px-2.5 py-1 font-mono">
+        <span className="rounded-full border border-[#6750f5]/14 bg-[#f0edff] px-3 py-1.5 font-mono text-[#6750f5]">
           normalized 0–100
         </span>
       </div>

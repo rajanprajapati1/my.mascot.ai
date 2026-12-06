@@ -94,24 +94,51 @@ function roundSvg(value) {
 
 export function animationForState(state) {
   const infinite = { timing: "ease-in-out", iteration: "infinite" };
-  if (state === "speaking") return { ...infinite, name: "mascotSpeak", duration: 1.15 };
-  if (state === "sleeping") return { ...infinite, name: "mascotSleep", duration: 4.2 };
-  if (state === "listening") return { ...infinite, name: "mascotListen", duration: 3.4 };
-  if (state === "confused") return { ...infinite, name: "mascotConfused", duration: 3.2 };
-  if (state === "celebrating") return { ...infinite, name: "mascotCelebrate", duration: 1.2 };
-  if (state === "error") return { ...infinite, name: "mascotShake", duration: 3.4 };
+  if (state === "speaking")
+    return { ...infinite, name: "mascotSpeak", duration: 1.15 };
+  if (state === "sleeping")
+    return { ...infinite, name: "mascotSleep", duration: 4.2 };
+  if (state === "listening")
+    return { ...infinite, name: "mascotListen", duration: 3.4 };
+  if (state === "confused")
+    return { ...infinite, name: "mascotConfused", duration: 3.2 };
+  if (state === "celebrating")
+    return { ...infinite, name: "mascotCelebrate", duration: 1.2 };
+  if (state === "error")
+    return { ...infinite, name: "mascotShake", duration: 3.4 };
   return { ...infinite, name: "mascotFloat", duration: 4.4 };
 }
 
 function clickAnimationForState(state) {
   if (state === "alert" || state === "error" || state === "confused") {
-    return { name: "mascotWiggle", duration: 0.55, timing: "ease-in-out", iteration: 1 };
+    return {
+      name: "mascotWiggle",
+      duration: 0.55,
+      timing: "ease-in-out",
+      iteration: 1,
+    };
   }
   if (state === "happy" || state === "celebrating" || state === "success") {
-    return { name: "mascotHop", duration: 0.68, timing: "cubic-bezier(0.34, 1.56, 0.64, 1)", iteration: 1 };
+    return {
+      name: "mascotHop",
+      duration: 0.68,
+      timing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+      iteration: 1,
+    };
   }
-  if (state === "sleeping") return { name: "mascotWake", duration: 0.45, timing: "ease-out", iteration: 1 };
-  return { name: "mascotBounce", duration: 0.65, timing: "cubic-bezier(0.34, 1.56, 0.64, 1)", iteration: 1 };
+  if (state === "sleeping")
+    return {
+      name: "mascotWake",
+      duration: 0.45,
+      timing: "ease-out",
+      iteration: 1,
+    };
+  return {
+    name: "mascotBounce",
+    duration: 0.65,
+    timing: "cubic-bezier(0.34, 1.56, 0.64, 1)",
+    iteration: 1,
+  };
 }
 
 function EyeLayer({
@@ -393,21 +420,21 @@ function StateEffectsFront({ state, accent, audioLevel }) {
   }
 
   if (state === "speaking") {
-    const heights = [
-      7 + level * 7,
-      10 + level * 12,
-      6 + level * 8,
-      8 + level * 10,
+    const bars = [
+      { id: "low", height: 7 + level * 7 },
+      { id: "high", height: 10 + level * 12 },
+      { id: "mid", height: 6 + level * 8 },
+      { id: "peak", height: 8 + level * 10 },
     ];
     return (
       <g transform="translate(78 68)">
-        {heights.map((height, index) => (
+        {bars.map((bar, index) => (
           <rect
-            key={`speaking-bar-${height}`}
+            key={bar.id}
             x={index * 4.1}
-            y={-height / 2}
+            y={-bar.height / 2}
             width="2.4"
-            height={height}
+            height={bar.height}
             rx="1.2"
             fill={index % 2 ? "#38bdf8" : accent}
             className="mascot-motion-safe"
@@ -937,6 +964,7 @@ export function BrandAvatar({
             transformStyle: "preserve-3d",
           }}
         >
+          {/* biome-ignore lint/performance/noImgElement: user-uploaded blob URLs need a portable plain image element */}
           <img
             src={src}
             alt=""
