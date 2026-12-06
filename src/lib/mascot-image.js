@@ -41,6 +41,50 @@ export function sanitizeSvg(source) {
     svg.setAttribute("viewBox", `0 0 ${width} ${height}`);
   }
 
+  const markup = new XMLSerializer().serializeToString(svg);
+  return svg.namespaceURI
+    ? markup
+    : markup.replace(
+        /^<svg(?=[\s>])/,
+        '<svg xmlns="http://www.w3.org/2000/svg"',
+      );
+}
+
+export function tintSvg(source, hex) {
+  const document = new DOMParser().parseFromString(source, "image/svg+xml");
+  const svg = document.documentElement;
+  const namespace = "http://www.w3.org/2000/svg";
+  let id = "mascot-tint";
+  while (document.getElementById(id)) id += "-tint";
+
+  const filter = document.createElementNS(namespace, "filter");
+  filter.id = id;
+  filter.setAttribute("color-interpolation-filters", "sRGB");
+
+  const channels = (hex.match(/[0-9a-f]{2}/gi) ?? []).map(
+    (value) => Number.parseInt(value, 16) / 255,
+  );
+  const matrix = document.createElementNS(namespace, "feColorMatrix");
+  matrix.setAttribute(
+    "values",
+    [
+      ...channels.map(
+        (channel) => `0.09 0.31 0.04 0 ${(0.95 * channel - 0.17).toFixed(4)}`,
+      ),
+      "0 0 0 1 0",
+    ].join(" "),
+  );
+  filter.append(matrix);
+  const definitions = document.createElementNS(namespace, "defs");
+  definitions.append(filter);
+  svg.prepend(definitions);
+
+  const originalFilter = svg.style.filter;
+  svg.style.filter =
+    originalFilter && originalFilter !== "none"
+      ? `${originalFilter} url(#${id})`
+      : `url(#${id})`;
+
   return new XMLSerializer().serializeToString(svg);
 }
 

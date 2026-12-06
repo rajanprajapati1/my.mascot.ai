@@ -96,6 +96,7 @@
 
 .upload,
 .secondary,
+.colorPicker,
 .reset {
   display: inline-flex;
   min-height: 42px;
@@ -121,14 +122,56 @@
   background: #fff;
 }
 
-.secondary {
+.secondary,
+.colorPicker {
   border-color: #686865;
   color: #f4f3f0;
   background: #2d2d2b;
 }
 
-.secondary:hover {
+.secondary:hover,
+.colorPicker:hover {
   background: #3d3d3a;
+}
+
+.workbench button:disabled,
+.colorPicker:has(input:disabled) {
+  opacity: 0.55;
+  cursor: default;
+}
+
+.colorPicker input {
+  width: 19px;
+  height: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  cursor: inherit;
+}
+
+.pasteForm {
+  display: grid;
+  width: min(100%, 295px);
+  gap: 9px;
+  text-align: left;
+}
+
+.pasteForm label {
+  display: grid;
+  gap: 5px;
+  font-size: 0.79rem;
+  font-weight: 700;
+}
+
+.pasteForm textarea {
+  width: 100%;
+  resize: vertical;
+  padding: 8px;
+  border: 1px solid #686865;
+  border-radius: 8px;
+  background: var(--charcoal);
+  color: inherit;
+  font: 0.77rem / 1.4 monospace;
 }
 
 .upload svg,
@@ -346,7 +389,7 @@
   pointer-events: none;
 }
 
-.workbench button:focus-visible {
+.workbench :is(button, input, textarea):focus-visible {
   outline: 2px solid var(--blue);
   outline-offset: 3px;
 }

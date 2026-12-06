@@ -1,10 +1,16 @@
 "use client";
 
-import { Crosshair, RotateCcw, Upload } from "lucide-react";
-import { useEffect, useRef, useState } from "react";
+import {
+  ClipboardPaste,
+  Copy,
+  Crosshair,
+  RotateCcw,
+  Upload,
+} from "lucide-react";
+import { useEffect, useMemo, useRef, useState } from "react";
 import { BrandAvatar } from "@/components/mascot/brand-avatar";
 import { clamp, MASCOT_STATES } from "@/components/mascot/mascot-config";
-import { analyzeImage, sanitizeSvg } from "@/lib/mascot-image";
+import { analyzeImage, sanitizeSvg, tintSvg } from "@/lib/mascot-image";
 import styles from "./mascot-preview.module.css";
 
 const example = {
@@ -16,6 +22,7 @@ const example = {
     size: 12.5,
   },
 };
+const exampleColor = "#1476bc";
 
 function initialEyes({ width, height, alphaBounds }) {
   const bounds = alphaBounds ?? { left: 0, right: 100, top: 0, bottom: 100 };
@@ -99,6 +106,11 @@ export function MascotPreview() {
   const [dragOver, setDragOver] = useState(false);
   const [uploading, setUploading] = useState(false);
   const [error, setError] = useState("");
+  const [pasting, setPasting] = useState(false);
+  const [copyNotice, setCopyNotice] = useState("");
+  const [exampleSource, setExampleSource] = useState("");
+  const [color, setColor] = useState(null);
+  const [tintedUrl, setTintedUrl] = useState("");
   const inputRef = useRef(null);
   const uploadVersion = useRef(0);
   const dragDepth = useRef(0);
@@ -115,29 +127,61 @@ export function MascotPreview() {
     return () => URL.revokeObjectURL(asset.src);
   }, [asset]);
 
-  async function upload(file) {
-    if (!file) return;
+  useEffect(() => {
+    const controller = new AbortController();
+    async function loadExample() {
+      try {
+        const response = await fetch(example.src, {
+          signal: controller.signal,
+        });
+        if (response.ok) setExampleSource(sanitizeSvg(await response.text()));
+      } catch {
+        if (!controller.signal.aborted)
+          setError("The example SVG couldn’t be loaded.");
+      }
+    }
+    void loadExample();
+    return () => controller.abort();
+  }, []);
+
+  const source = asset.source ?? exampleSource;
+  const tintedSource = useMemo(
+    () => (color && source ? tintSvg(source, color) : ""),
+    [color, source],
+  );
+
+  useEffect(() => {
+    if (!tintedSource) return;
+    const url = URL.createObjectURL(
+      new Blob([tintedSource], { type: "image/svg+xml" }),
+    );
+    setTintedUrl(url);
+    return () => URL.revokeObjectURL(url);
+  }, [tintedSource]);
+
+  const previewSrc = (tintedSource && tintedUrl) || asset.src;
+
+  async function importSvg(name, readSource) {
     const version = ++uploadVersion.current;
     setUploading(true);
     setError("");
+    setCopyNotice("");
     let pendingUrl;
 
     try {
-      if (file.type !== "image/svg+xml" && !/\.svg$/i.test(file.name)) {
-        throw new Error("Choose an SVG file.");
-      }
-
-      const source = sanitizeSvg(await file.text());
+      const artwork = sanitizeSvg(await readSource());
       pendingUrl = URL.createObjectURL(
-        new Blob([source], { type: "image/svg+xml" }),
+        new Blob([artwork], { type: "image/svg+xml" }),
       );
       const analysis = await analyzeImage(pendingUrl);
       if (version !== uploadVersion.current) return;
 
-      setAsset({ name: file.name, src: pendingUrl });
+      setAsset({ name, src: pendingUrl, source: artwork });
       pendingUrl = undefined;
       setEyes(initialEyes(analysis));
+      setColor(null);
       setPositioning(false);
+      setPasting(false);
     } catch (cause) {
       if (version === uploadVersion.current) {
         setError(cause.message || "This SVG couldn’t be opened.");
@@ -148,13 +192,39 @@ export function MascotPreview() {
     }
   }
 
+  function upload(file) {
+    if (!file) return;
+    void importSvg(file.name, () => {
+      if (file.type !== "image/svg+xml" && !/\.svg$/i.test(file.name)) {
+        throw new Error("Choose an SVG file.");
+      }
+      return file.text();
+    });
+  }
+
+  async function copySvg() {
+    setError("");
+    setCopyNotice("");
+    try {
+      await navigator.clipboard.writeText(tintedSource || source);
+      setCopyNotice("SVG copied");
+    } catch {
+      setError(
+        "Couldn’t copy the SVG. Check your browser’s clipboard permissions.",
+      );
+    }
+  }
+
   function reset() {
     uploadVersion.current += 1;
     setAsset(example);
     setEyes(example.eyes);
     setPositioning(false);
+    setPasting(false);
     setUploading(false);
     setError("");
+    setColor(null);
+    setCopyNotice("");
   }
 
   function moveEye(side, x, y) {
@@ -164,7 +234,7 @@ export function MascotPreview() {
     }));
   }
 
-  const rig = { accent: "#1476bc", eyes };
+  const rig = { accent: color ?? exampleColor, eyes };
 
   return (
     <main className={styles.page}>
@@ -204,15 +274,17 @@ export function MascotPreview() {
 
           {positioning ? (
             <>
-              <EyePositioner src={asset.src} eyes={eyes} onMove={moveEye} />
+              <EyePositioner src={previewSrc} eyes={eyes} onMove={moveEye} />
               <p className={styles.hint}>
                 Drag the eyes or move them with the arrow keys.
               </p>
             </>
           ) : (
-            <p className={styles.hint}>
-              Drop an SVG into the grid to preview every animation.
-            </p>
+            !pasting && (
+              <p className={styles.hint}>
+                Drop an SVG into the grid to preview every animation.
+              </p>
+            )
           )}
 
           <input
@@ -227,31 +299,117 @@ export function MascotPreview() {
             }}
           />
 
-          <div className={styles.actions}>
-            <button
-              type="button"
-              className={styles.upload}
-              onClick={() => inputRef.current?.click()}
+          {pasting ? (
+            <form
+              className={styles.pasteForm}
+              onSubmit={(event) => {
+                event.preventDefault();
+                const markup = new FormData(event.currentTarget).get("svg");
+                void importSvg("pasted.svg", () => markup.trim());
+              }}
             >
-              <Upload aria-hidden="true" />
-              Upload SVG
-            </button>
-            <button
-              type="button"
-              onClick={() => setPositioning((current) => !current)}
-              className={styles.secondary}
-            >
-              <Crosshair aria-hidden="true" />
-              {positioning ? "Done" : "Position eyes"}
-            </button>
-          </div>
+              <label>
+                SVG markup
+                <textarea name="svg" placeholder="<svg …>" required rows={3} />
+              </label>
+              <div className={styles.actions}>
+                <button
+                  type="submit"
+                  className={styles.upload}
+                  disabled={uploading}
+                >
+                  Import SVG
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  onClick={() => {
+                    setPasting(false);
+                    setError("");
+                  }}
+                >
+                  Cancel
+                </button>
+              </div>
+            </form>
+          ) : (
+            <>
+              <div className={styles.actions}>
+                <button
+                  type="button"
+                  className={styles.upload}
+                  onClick={() => inputRef.current?.click()}
+                >
+                  <Upload aria-hidden="true" />
+                  Upload SVG
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  onClick={() => {
+                    setPositioning(false);
+                    setPasting(true);
+                    setError("");
+                    setCopyNotice("");
+                  }}
+                >
+                  <ClipboardPaste aria-hidden="true" />
+                  Paste SVG
+                </button>
+                <button
+                  type="button"
+                  className={styles.secondary}
+                  onClick={copySvg}
+                  disabled={!source || uploading}
+                  title="Copy the artwork as SVG markup"
+                >
+                  <Copy aria-hidden="true" />
+                  Copy SVG
+                </button>
+              </div>
+              <div className={styles.actions}>
+                <label className={styles.colorPicker}>
+                  <input
+                    type="color"
+                    value={color ?? exampleColor}
+                    disabled={!source || uploading}
+                    onChange={(event) => {
+                      setColor(event.currentTarget.value);
+                      setCopyNotice("");
+                    }}
+                  />
+                  Mascot color
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setPositioning((current) => !current)}
+                  className={styles.secondary}
+                >
+                  <Crosshair aria-hidden="true" />
+                  {positioning ? "Done" : "Position eyes"}
+                </button>
+                {color && (
+                  <button
+                    type="button"
+                    className={styles.reset}
+                    onClick={() => {
+                      setColor(null);
+                      setCopyNotice("");
+                    }}
+                  >
+                    Original color
+                  </button>
+                )}
+              </div>
+            </>
+          )}
 
           <div className={styles.file}>
             {error ? (
               <p role="alert">{error}</p>
             ) : (
               <output title={asset.name}>
-                {uploading ? "Opening SVG…" : asset.name}
+                {uploading ? "Opening SVG…" : copyNotice || asset.name}
               </output>
             )}
             {asset !== example && (
@@ -268,7 +426,7 @@ export function MascotPreview() {
             <h2>{label}</h2>
             <div className={styles.avatar}>
               <BrandAvatar
-                src={asset.src}
+                src={previewSrc}
                 rig={rig}
                 state={id}
                 size="var(--avatar-size)"
