@@ -7,6 +7,7 @@ import {
   Crosshair,
   Heart,
   RotateCcw,
+  Star,
   Upload,
 } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
@@ -34,6 +35,16 @@ const example = {
   },
 };
 const exampleColor = "#1476bc";
+const repositoryUrl = "https://github.com/rajanprajapati1/my.mascot.ai";
+
+function setRippleOrigin(event) {
+  const link = event.currentTarget;
+  link.dataset.pointer = event.pointerType;
+  if (event.pointerType !== "mouse") return;
+  const bounds = link.getBoundingClientRect();
+  link.style.setProperty("--ripple-x", `${event.clientX - bounds.left}px`);
+  link.style.setProperty("--ripple-y", `${event.clientY - bounds.top}px`);
+}
 
 function initialEyes({ width, height, alphaBounds }) {
   const bounds = alphaBounds ?? { left: 0, right: 100, top: 0, bottom: 100 };
@@ -342,12 +353,30 @@ export function MascotPreview() {
 
   return (
     <main className={styles.page}>
-      <div className={styles.credit}>
-        <span>
-          Made by <strong>Rajan</strong> with love
-        </span>
-        <Heart aria-hidden="true" />
-      </div>
+      <header className={styles.credit}>
+        <a
+          className={`${styles.creditLink} ${styles.authorLink}`}
+          href={repositoryUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onPointerEnter={setRippleOrigin}
+        >
+          <span>
+            Made by <strong>Rajan</strong> with love
+          </span>
+          <Heart className={styles.heart} aria-hidden="true" />
+        </a>
+        <a
+          className={`${styles.creditLink} ${styles.starLink}`}
+          href={repositoryUrl}
+          target="_blank"
+          rel="noopener noreferrer"
+          onPointerEnter={setRippleOrigin}
+        >
+          <Star aria-hidden="true" />
+          <span>Star on GitHub</span>
+        </a>
+      </header>
       <ArtworkTint id={filterId} color={color} />
       {manualCopy && (
         <CopyMarkupDialog
